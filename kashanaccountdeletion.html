@@ -1,109 +1,183 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Account Deletion - KASHAN</title>
+<meta name="description" content="صفحة طلب حذف الحساب والبيانات الشخصية في تطبيق مركز عالم الدخان.">
+<meta name="theme-color" content="#493522">
+<title>طلب حذف الحساب - مركز عالم الدخان</title>
+
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#fff5f7;
-  color:#382d32;
-  padding:25px 15px;
+* {
+  box-sizing: border-box;
 }
-.container{
-  max-width:650px;
-  margin:40px auto;
-  background:white;
-  padding:30px;
-  border-radius:20px;
-  box-shadow:0 8px 30px #0000000d;
+
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #f3f0ea;
+  color: #493522;
+  padding: 25px 15px;
 }
-.logo{
-  text-align:center;
-  color:#bd718b;
-  font-size:30px;
-  font-weight:bold;
-  letter-spacing:3px;
+
+.container {
+  max-width: 650px;
+  margin: 40px auto;
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(73, 53, 34, 0.08);
+  border: 1px solid #e9e1d6;
 }
-h1{text-align:center;font-size:25px}
-p{line-height:1.9;color:#65565c}
-.info{
-  background:#fff1f4;
-  padding:18px;
-  border-radius:12px;
-  margin:20px 0;
+
+.logo {
+  text-align: center;
+  color: #73502f;
+  font-size: 29px;
+  font-weight: bold;
+  margin-bottom: 25px;
 }
-h3{color:#a45c77}
-.button{
-  display:block;
-  background:#bd718b;
-  color:white;
-  text-decoration:none;
-  text-align:center;
-  padding:15px;
-  border-radius:10px;
-  font-weight:bold;
-  margin-top:20px;
+
+h1 {
+  text-align: center;
+  font-size: 24px;
+  color: #493522;
+  line-height: 1.6;
 }
-.footer{text-align:center;font-size:13px;margin-top:25px;color:#888}
+
+p {
+  line-height: 2;
+  color: #897b6b;
+  font-size: 15px;
+}
+
+.info {
+  background: #f0e6d9;
+  padding: 18px;
+  border-radius: 12px;
+  margin: 22px 0;
+}
+
+h3 {
+  color: #73502f;
+  font-size: 18px;
+  margin-top: 25px;
+}
+
+.info h3 {
+  margin-top: 0;
+}
+
+.button {
+  display: block;
+  background: #73502f;
+  color: white;
+  text-decoration: none;
+  text-align: center;
+  padding: 15px;
+  border-radius: 10px;
+  font-weight: bold;
+  margin-top: 25px;
+  transition: background 0.2s;
+}
+
+.button:hover {
+  background: #493522;
+}
+
+.footer {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 28px;
+  color: #897b6b;
+  line-height: 2;
+}
+
+.footer strong {
+  color: #73502f;
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 23px 18px;
+    margin: 15px auto;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
-<div class="logo">KASHAN</div>
+  <div class="logo">مركز عالم الدخان</div>
 
-<h1>Account & Data Deletion Request</h1>
+  <h1>طلب حذف الحساب والبيانات</h1>
 
-<p>
-KASHAN users can request the deletion of their accounts and
-associated personal data by contacting our support team.
-</p>
+  <p>
+    يمكن لمستخدمي تطبيق مركز عالم الدخان طلب حذف حساباتهم
+    والبيانات الشخصية المرتبطة بها من خلال التواصل مع فريق الدعم
+    عبر البريد الإلكتروني الرسمي.
+  </p>
 
-<div class="info">
-<h3>How to Request Account Deletion</h3>
-<p>
-1. Click the Request Account Deletion button below.<br>
-2. Send your request using the email address registered with your account.<br>
-3. Include your registered email address or phone number if required.<br>
-4. We will review your request and may contact you to verify account ownership.
-</p>
+  <div class="info">
+    <h3>كيفية طلب حذف الحساب</h3>
+
+    <p>
+      1. اضغط على زر طلب حذف الحساب أدناه.<br>
+      2. أرسل الطلب من البريد الإلكتروني المرتبط بحسابك إن وجد.<br>
+      3. اذكر رقم الهاتف أو معلومات الحساب اللازمة لتحديد الحساب.<br>
+      4. قد نتواصل معك للتحقق من ملكية الحساب قبل تنفيذ الطلب.
+    </p>
+  </div>
+
+  <h3>ما البيانات التي سيتم حذفها؟</h3>
+
+  <p>
+    يشمل طلب الحذف الحساب ومعلومات الملف الشخصي وبيانات التواصل
+    والعناوين المحفوظة والبيانات الشخصية المرتبطة بالحساب،
+    وفقاً للمتطلبات القانونية المعمول بها.
+  </p>
+
+  <h3>البيانات التي قد نحتفظ بها</h3>
+
+  <p>
+    قد نحتفظ ببعض سجلات الطلبات والمعاملات عند الحاجة إلى ذلك
+    للوفاء بالالتزامات القانونية أو المحاسبية أو لحماية الحقوق
+    القانونية. ويتم الاحتفاظ بهذه البيانات للمدة اللازمة فقط.
+  </p>
+
+  <h3>مدة معالجة الطلب</h3>
+
+  <p>
+    تتم مراجعة طلبات حذف الحساب والتحقق منها قبل تنفيذها.
+    قد نتواصل مع صاحب الحساب عند الحاجة إلى معلومات إضافية
+    لإتمام عملية التحقق.
+  </p>
+
+  <h3>هل تحتاج إلى مساعدة؟</h3>
+
+  <p>
+    إذا كانت لديك أسئلة حول حذف الحساب أو البيانات الشخصية،
+    يمكنك التواصل مع فريق الدعم عبر البريد الإلكتروني التالي:
+  </p>
+
+  <a class="button"
+     href="mailto:ashlhl.iq@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AD%D8%B0%D9%81%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D8%A8%20-%20%D9%85%D8%B1%D9%83%D8%B2%20%D8%B9%D8%A7%D9%84%D9%85%20%D8%A7%D9%84%D8%AF%D8%AE%D8%A7%D9%86">
+    طلب حذف الحساب
+  </a>
+
+  <div class="footer">
+    <strong>مركز عالم الدخان</strong><br>
+    <span dir="ltr">ashlhl.iq@gmail.com</span><br>
+    جميع الحقوق محفوظة © 2026
+  </div>
+
 </div>
 
-<h3>What Data Will Be Deleted?</h3>
-<p>
-Account deletion requests cover the user's account, profile information,
-contact details, saved addresses, and associated personal data,
-subject to applicable legal requirements.
-</p>
-
-<h3>Data We May Retain</h3>
-<p>
-Certain order and transaction records may be retained when required
-by applicable laws, accounting obligations, or legitimate legal purposes.
-Such data will be retained only for the required period.
-</p>
-
-<h3>Need Help?</h3>
-<p>
-For questions about account or data deletion, please contact our support team.
-</p>
-
-<a class="button"
-href="mailto:kashaniraq.iq@gmail.com?subject=KASHAN%20Account%20Deletion%20Request">
-Request Account Deletion
-</a>
-
-<div class="footer">
-KASHAN - Beauty & Cosmetics<br>
-kashaniraq.iq@gmail.com
-</div>
-
-</div>
 </body>
 </html>
