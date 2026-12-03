@@ -1,0 +1,57 @@
+<!-- tracker.html — انسخ هذا السكربت داخل <body> في كل صفحة عامة -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { getDatabase, ref, set, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
+  authDomain: "iraq-pulse-news.firebaseapp.com",
+  databaseURL: "https://iraq-pulse-news-default-rtdb.firebaseio.com",
+  projectId: "iraq-pulse-news",
+  storageBucket: "iraq-pulse-news.firebasestorage.app",
+  messagingSenderId: "335722168250",
+  appId: "1:335722168250:web:2e066c9a878b78d244e783"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const sid = sessionStorage.getItem("sid") || crypto.randomUUID();
+sessionStorage.setItem("sid", sid);
+
+function device() {
+  const ua = navigator.userAgent;
+  if (/Tablet|iPad/i.test(ua)) return "tablet";
+  if (/Mobi|Android/i.test(ua)) return "mobile";
+  return "desktop";
+}
+function referrer() {
+  const r = document.referrer;
+  if (!r) return "direct";
+  if (r.includes("google")) return "google";
+  if (r.includes("facebook")) return "facebook";
+  if (r.includes("twitter")||r.includes("x.com")) return "twitter";
+  if (r.includes("instagram")) return "instagram";
+  if (r.includes("t.me")||r.includes("telegram")) return "telegram";
+  return "other";
+}
+
+const pRef = ref(db, `presence/${sid}`);
+function data() {
+  return { page: location.pathname, device: device(), referrer: referrer(), ts: Date.now(), userId: auth.currentUser?.uid || null, email: auth.currentUser?.email || null };
+}
+set(pRef, data()).catch(()=>{});
+onDisconnect(pRef).remove();
+setInterval(() => set(pRef, data()).catch(()=>{}), 30000);
+
+const today = new Date().toISOString().slice(0,10);
+const page = location.pathname.replace(/\//g,"_") || "_root";
+runTransaction(ref(db, `analytics/visits/${today}/views`), v => (v||0)+1).catch(()=>{});
+runTransaction(ref(db, `analytics/pages/${page}/views`), v => (v||0)+1).catch(()=>{});
+runTransaction(ref(db, `analytics/devices/${device()}`), v => (v||0)+1).catch(()=>{});
+runTransaction(ref(db, `analytics/referrers/${referrer()}`), v => (v||0)+1).catch(()=>{});
+
+</script>
