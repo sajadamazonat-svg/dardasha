@@ -4,477 +4,424 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة الإدارة | نبض العراق</title>
-
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f4f4;color:#171717;font-family:Arial,sans-serif}
+:root{--bg:#f4f4f4;--card:#fff;--text:#111;--muted:#777;--border:#e8e8e8;--accent:#111;--accent-fg:#fff;--danger:#b71c1c}
+[data-theme="dark"]{--bg:#0f0f0f;--card:#1a1a1a;--text:#eee;--muted:#999;--border:#2a2a2a;--accent:#fff;--accent-fg:#111;--danger:#ff5252}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;transition:.2s}
 button,input,textarea,select{font:inherit}
-#loading{position:fixed;inset:0;background:white;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:9999;font-weight:bold}
-.spinner{width:36px;height:36px;border:4px solid #ddd;border-top-color:#111;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:15px}
+a{color:inherit;text-decoration:none}
+#loading{position:fixed;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-weight:bold}
+.spinner{width:36px;height:36px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:15px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #dashboard{display:none}
-header{height:70px;background:#111;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
-header h2{font-size:19px;margin:0}
-.header-actions{display:flex;align-items:center;gap:12px}
-.header-actions span{font-size:12px;color:#ccc}
-button{cursor:pointer;border:0;border-radius:7px;padding:11px 16px;font-weight:bold}
-.logout{background:white;color:#111}
-main{max-width:1150px;margin:auto;padding:25px 17px}
-.welcome{margin-bottom:25px}
-.welcome h1{font-size:27px;margin:0 0 8px}
-.welcome p{color:#777;margin:0;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:25px}
-.card{background:white;border:1px solid #e8e8e8;border-radius:12px;padding:20px;cursor:pointer;text-decoration:none;color:#111;transition:.2s}
+header{background:var(--accent);color:var(--accent-fg);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+header h2{font-size:17px;font-weight:900}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-actions span{font-size:11px;opacity:.7}
+.header-actions button,.header-actions a{padding:8px 12px;border-radius:7px;border:0;font-weight:900;font-size:11px;cursor:pointer}
+.btn-light{background:var(--accent-fg);color:var(--accent)}
+.btn-ghost{background:transparent;border:1px solid var(--accent-fg);color:var(--accent-fg)}
+main{max-width:1250px;margin:auto;padding:20px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:.2s;color:var(--text)}
 .card:hover{transform:translateY(-3px)}
-.icon{width:42px;height:42px;background:#eee;border-radius:9px;display:grid;place-items:center;font-size:22px;margin-bottom:13px}
-.card h3{font-size:15px;margin:0 0 7px}
-.card p{font-size:12px;color:#888;margin:0}
-.number{font-size:27px;font-weight:bold;margin-top:12px}
-.panel{background:white;border:1px solid #e8e8e8;border-radius:12px;padding:22px;margin-bottom:20px}
-.panel h2{font-size:19px;margin:0 0 20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.field{display:flex;flex-direction:column;gap:8px}
+.card .icon{width:42px;height:42px;background:rgba(128,128,128,.15);border-radius:9px;display:grid;place-items:center;font-size:20px;margin-bottom:12px}
+.card h3{font-size:14px;margin-bottom:6px}
+.card p{font-size:11px;color:var(--muted)}
+.card .number{font-size:26px;font-weight:900;margin-top:10px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:18px}
+.panel h2{font-size:17px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .full{grid-column:1/-1}
-label{font-size:13px;font-weight:bold}
-input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:7px;background:white;outline:none}
-input:focus,textarea:focus,select:focus{border-color:#111}
-textarea{min-height:120px;resize:vertical}
-.primary{background:#111;color:white}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:12px;font-weight:900}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--text);outline:none;font-weight:700}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:100px;resize:vertical}
+.ql-toolbar,.ql-container{border-color:var(--border)!important;background:var(--card);color:var(--text)}
+#editor{min-height:180px;font-size:14px}
+.btn{padding:11px 18px;border-radius:7px;border:0;font-weight:900;cursor:pointer;font-size:13px;transition:.2s}
+.primary{background:var(--accent);color:var(--accent-fg)}
 .primary:disabled{opacity:.55;cursor:wait}
-.message{display:none;margin-top:15px;padding:13px;border-radius:7px;font-size:14px;line-height:1.7}
-.success{display:block;background:#e8f5e9;color:#236b2b}
-.error{display:block;background:#ffebee;color:#b71c1c}
-.news-list{display:grid;gap:12px}
-.news-item{display:flex;align-items:center;gap:13px;border:1px solid #eee;border-radius:9px;padding:12px}
-.news-item img{width:75px;height:65px;object-fit:cover;border-radius:7px;background:#eee}
+.ghost{background:rgba(128,128,128,.12);color:var(--text)}
+.danger{background:rgba(183,28,28,.12);color:var(--danger)}
+.small{padding:7px 12px;font-size:11px}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.news-list{display:grid;gap:10px}
+.news-item{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:9px;padding:10px;background:var(--card)}
+.news-item img{width:70px;height:60px;object-fit:cover;border-radius:6px;background:var(--border)}
 .news-info{flex:1;min-width:0}
-.news-info h4{margin:0 0 7px;font-size:14px;overflow-wrap:anywhere}
-.news-info small{color:#888}
-.actions{display:flex;gap:7px}
-.delete{background:#ffeded;color:#b71c1c}
-.edit{background:#eee;color:#111}
-.empty{text-align:center;color:#888;padding:25px}
-.status{font-size:12px;color:#888}
-footer{text-align:center;padding:25px;color:#999;font-size:12px}
-@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:500px){
-header{padding:0 12px}
-header h2{font-size:15px}
-.header-actions span{display:none}
-main{padding:20px 12px}
-.grid{grid-template-columns:1fr}
-.full{grid-column:auto}
-.news-item{flex-wrap:wrap}
-.news-item img{width:58px;height:58px}
-.actions{width:100%;justify-content:flex-end}
-}
+.news-info h4{margin:0 0 5px;font-size:13px;overflow-wrap:anywhere}
+.news-info small{color:var(--muted);font-size:11px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.status{font-size:12px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters input,.filters select{max-width:200px;padding:9px 12px;font-size:12px}
+.pagination{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.pagination button{padding:6px 12px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:6px;font-weight:900;cursor:pointer}
+.pagination button.active{background:var(--accent);color:var(--accent-fg)}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:11px}
+@media(max-width:600px){header h2{font-size:13px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.news-item{flex-wrap:wrap}.actions{width:100%;justify-content:flex-end}}
 </style>
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
 </head>
-
 <body>
 
-<div id="loading">
-  <div class="spinner"></div>
-  جارٍ التحقق من صلاحيات المدير...
-</div>
+<div id="loading"><div class="spinner"></div>جارٍ التحقق...</div>
 
 <div id="dashboard">
-
 <header>
   <h2>نبض العراق | الإدارة</h2>
   <div class="header-actions">
     <span id="adminEmail"></span>
-    <button class="logout" id="logoutBtn">خروج</button>
+    <a href="stats.html" class="btn-light">📊 الإحصائيات</a>
+    <a href="logs.html" class="btn-ghost">📝 السجل</a>
+    <button id="themeBtn" class="btn-ghost">🌓</button>
+    <button id="logoutBtn" class="btn-light">خروج</button>
   </div>
 </header>
 
 <main>
-
-<div class="welcome">
-  <h1>لوحة الإدارة</h1>
-  <p>إدارة ونشر أخبار موقع نبض العراق.</p>
-</div>
-
 <div class="cards">
-  <a class="card" href="#addNews">
-    <div class="icon">＋</div>
-    <h3>إضافة خبر</h3>
-    <p>نشر خبر جديد</p>
-  </a>
-
-  <a class="card" href="#manageNews">
-    <div class="icon">▤</div>
-    <h3>إدارة الأخبار</h3>
-    <p>تعديل وحذف الأخبار</p>
-  </a>
-
-  <div class="card">
-    <div class="icon">▣</div>
-    <h3>عدد الأخبار</h3>
-    <p>إجمالي الأخبار المنشورة</p>
-    <div class="number" id="newsCount">0</div>
-  </div>
-
-  <a class="card" href="../home/index.html">
-    <div class="icon">⌂</div>
-    <h3>عرض الموقع</h3>
-    <p>الانتقال للموقع</p>
-  </a>
+  <a class="card" href="#addNews"><div class="icon">＋</div><h3>إضافة خبر</h3><p>نشر خبر جديد</p></a>
+  <a class="card" href="#manageNews"><div class="icon">▤</div><h3>إدارة الأخبار</h3><p>تعديل وحذف</p></a>
+  <a class="card" href="stats.html"><div class="icon">📊</div><h3>الزوار الآن</h3><p>مباشر</p><div class="number" id="liveVisitors">0</div></a>
+  <div class="card"><div class="icon">▣</div><h3>عدد الأخبار</h3><p>الإجمالي</p><div class="number" id="newsCount">0</div></div>
 </div>
 
 <section class="panel" id="addNews">
   <h2 id="formTitle">إضافة خبر جديد</h2>
-
   <form id="newsForm">
     <div class="grid">
-
-      <div class="field full">
-        <label for="title">عنوان الخبر</label>
-        <input id="title" maxlength="180" required placeholder="اكتب عنوان الخبر">
-      </div>
-
-      <div class="field">
-        <label for="category">القسم</label>
+      <div class="field full"><label>عنوان الخبر</label><input id="title" maxlength="180" required></div>
+      <div class="field"><label>القسم</label>
         <select id="category">
-          <option value="العراق">العراق</option>
-          <option value="السياسة">السياسة</option>
-          <option value="الاقتصاد">الاقتصاد</option>
-          <option value="الرياضة">الرياضة</option>
-          <option value="المحافظات">المحافظات</option>
+          <option>العراق</option><option>السياسة</option><option>الاقتصاد</option><option>الرياضة</option><option>المحافظات</option>
         </select>
       </div>
-
-      <div class="field">
-        <label for="imageUrl">رابط صورة الخبر</label>
-        <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+      <div class="field"><label>صورة الخبر</label>
+        <input id="imageFile" type="file" accept="image/*">
+        <input id="imageUrl" type="hidden">
+        <small id="uploadStatus" style="font-size:11px;color:var(--muted)"></small>
       </div>
-
-      <div class="field full">
-        <label for="summary">تفاصيل الخبر</label>
-        <textarea id="summary" required placeholder="اكتب تفاصيل الخبر..."></textarea>
+      <div class="field"><label>الوسوم</label><input id="tags" placeholder="سياسة, بغداد"></div>
+      <div class="field"><label>الحالة</label>
+        <select id="status">
+          <option value="published">نشر فوري</option>
+          <option value="draft">مسودة</option>
+          <option value="scheduled">جدولة</option>
+        </select>
       </div>
-
+      <div class="field full" id="scheduleField" style="display:none">
+        <label>موعد النشر</label><input id="publishAt" type="datetime-local">
+      </div>
+      <div class="field full"><label>ملخص الخبر</label><textarea id="summary" required></textarea></div>
+      <div class="field full"><label>محتوى غني</label><div id="editor"></div></div>
     </div>
-
-    <br>
-    <button class="primary" id="publishBtn" type="submit">نشر الخبر</button>
-    <button class="edit" id="cancelEdit" type="button" style="display:none">إلغاء التعديل</button>
-    <div class="message" id="formMessage"></div>
+    <div class="row-actions">
+      <button class="btn primary" id="publishBtn" type="submit">نشر الخبر</button>
+      <button class="btn ghost" id="saveDraftBtn" type="button">حفظ كمسودة</button>
+      <button class="btn ghost" id="cancelEdit" type="button" style="display:none">إلغاء</button>
+    </div>
   </form>
 </section>
 
 <section class="panel" id="manageNews">
-  <h2>الأخبار المنشورة</h2>
-  <div class="status" id="listStatus">جارٍ تحميل الأخبار...</div>
-  <br>
-  <div class="news-list" id="newsList">
-    <div class="empty">جارٍ تحميل الأخبار...</div>
+  <h2>الأخبار <span class="status" id="listStatus"></span></h2>
+  <div class="filters">
+    <input id="searchInput" placeholder="🔍 بحث...">
+    <select id="filterCategory">
+      <option value="">كل الأقسام</option>
+      <option>العراق</option><option>السياسة</option><option>الاقتصاد</option><option>الرياضة</option><option>المحافظات</option>
+    </select>
+    <select id="filterStatus">
+      <option value="">كل الحالات</option>
+      <option value="published">منشور</option>
+      <option value="draft">مسودة</option>
+      <option value="scheduled">مجدول</option>
+    </select>
+    <button class="btn danger small" id="bulkDeleteBtn" style="display:none">حذف المحدد</button>
   </div>
+  <div class="news-list" id="newsList"><div class="empty">جارٍ التحميل...</div></div>
+  <div class="pagination" id="pagination"></div>
 </section>
-
 </main>
-
-<footer>نبض العراق - لوحة الإدارة</footer>
+<footer>نبض العراق — لوحة الإدارة</footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 <script type="module">
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
 
-import {
- getAuth,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
- getDatabase,ref,push,set,update,remove,onValue
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
-
-import {
- getAnalytics,isSupported
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
-
-// ======================= إعدادات Firebase =======================
-// ⚠️ استبدل databaseURL بالرابط الفعلي من Firebase Console
 const firebaseConfig = {
- apiKey:"AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
- authDomain:"iraq-pulse-news.firebaseapp.com",
- databaseURL:"https://iraq-pulse-news-default-rtdb.firebaseio.com",
- projectId:"iraq-pulse-news",
- storageBucket:"iraq-pulse-news.firebasestorage.app",
- messagingSenderId:"335722168250",
- appId:"1:335722168250:web:2e066c9a878b78d244e783",
- measurementId:"G-61DV02PZWQ"
+  apiKey: "AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
+  authDomain: "iraq-pulse-news.firebaseapp.com",
+  databaseURL: "https://iraq-pulse-news-default-rtdb.firebaseio.com",
+  projectId: "iraq-pulse-news",
+  storageBucket: "iraq-pulse-news.firebasestorage.app",
+  messagingSenderId: "335722168250",
+  appId: "1:335722168250:web:2e066c9a878b78d244e783"
 };
-
-const ADMIN_EMAIL = "ashlhl.iq@gmail.com";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+const storage = getStorage(app);
+const ADMIN_EMAIL = "ashlhl.iq@gmail.com";
 
-isSupported().then(ok=>{
- if(ok) getAnalytics(app);
-}).catch(()=>{});
-
-const loading    = document.getElementById("loading");
-const dashboard  = document.getElementById("dashboard");
-const newsList   = document.getElementById("newsList");
-const message    = document.getElementById("formMessage");
-const publishBtn = document.getElementById("publishBtn");
-const cancelEdit = document.getElementById("cancelEdit");
-const formTitle  = document.getElementById("formTitle");
-const listStatus = document.getElementById("listStatus");
-const newsCount  = document.getElementById("newsCount");
-
-let editingId = null;
-let newsCache = {};
-let stopNews  = null;
-let busy      = false;
-
-// ======================= التنقل =======================
-function goHome(){
- window.location.replace("../home/index.html");
+// toast
+function toast(msg, type="success"){
+  let c = document.getElementById("toast-container");
+  if (!c) { c = document.createElement("div"); c.id="toast-container"; c.style.cssText="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none"; document.body.appendChild(c); }
+  const colors = {success:"#111",error:"#c62828",warn:"#f59e0b",info:"#1976d2"};
+  const el = document.createElement("div");
+  el.style.cssText = `background:${colors[type]||colors.success};color:#fff;padding:13px 22px;border-radius:9px;font-weight:bold;font-size:14px;box-shadow:0 8px 24px #0003;pointer-events:auto;max-width:90vw;text-align:center`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.opacity="0";el.style.transition=".3s";setTimeout(()=>el.remove(),300)},3000);
 }
 
-// ======================= رسائل النموذج =======================
-function showMessage(text, type){
- message.textContent = text;
- message.className = "message " + type;
-}
-function hideMessage(){
- message.textContent = "";
- message.className = "message";
-}
+const loading = document.getElementById("loading");
+const dashboard = document.getElementById("dashboard");
+let editingId = null, newsCache = {}, stopNews = null, busy = false;
+let currentPage = 1;
+const PAGE_SIZE = 10;
+let selectedIds = new Set();
 
-// ======================= التحقق من المدير =======================
-onAuthStateChanged(auth, async user => {
- if(!user){ goHome(); return; }
-
- try{
-  await user.reload();
-  const current = auth.currentUser;
-
-  const isAdmin =
-   current &&
-   current.email &&
-   current.email.toLowerCase() === ADMIN_EMAIL &&
-   current.emailVerified === true;
-
-  if(!isAdmin){ goHome(); return; }
-
-  document.getElementById("adminEmail").textContent = current.email;
-  loading.style.display   = "none";
-  dashboard.style.display = "block";
-
-  listenToNews();
-
- }catch(err){
-  console.error(err);
-  goHome();
- }
+const quill = new Quill("#editor", {
+  theme: "snow", placeholder: "محتوى الخبر...",
+  modules: { toolbar: [["bold","italic","underline"],[{header:[1,2,3]}],[{list:"ordered"},{list:"bullet"}],["link","blockquote"],["clean"]] }
 });
 
-// ======================= جلب الأخبار =======================
-function listenToNews(){
- const newsRef = ref(db, "news");
+function goHome(){ window.location.replace("../home/index.html"); }
 
- stopNews = onValue(newsRef, snapshot => {
-  newsCache = snapshot.val() || {};
-  renderNews();
- }, error => {
-  listStatus.textContent = "فشل تحميل الأخبار: " + error.message;
-  newsList.innerHTML = '<div class="empty">تعذر تحميل الأخبار.</div>';
- });
+const themeBtn = document.getElementById("themeBtn");
+document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || "light");
+themeBtn.onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("theme", next);
+};
+
+async function logAction(action, newsId, details){
+  try { await push(ref(db, "logs"), { action, newsId, details, by: auth.currentUser?.email || "?", at: Date.now() }); } catch {}
 }
 
-// ======================= عرض الأخبار =======================
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return goHome();
+  try {
+    await user.reload();
+    const cur = auth.currentUser;
+    if (!cur?.email || cur.email.toLowerCase() !== ADMIN_EMAIL || !cur.emailVerified) {
+      toast("لا تملك صلاحية الدخول", "error");
+      setTimeout(goHome, 800);
+      return;
+    }
+    document.getElementById("adminEmail").textContent = cur.email;
+    loading.style.display = "none";
+    dashboard.style.display = "block";
+    stopNews = onValue(ref(db, "news"), snap => { newsCache = snap.val() || {}; renderNews(); });
+    onValue(ref(db, "presence"), snap => {
+      const v = snap.val() || {}, now = Date.now();
+      const active = Object.values(v).filter(x => now - (x.ts||0) < 60000);
+      document.getElementById("liveVisitors").textContent = active.length;
+    });
+  } catch { goHome(); }
+});
+
 function renderNews(){
- const entries = Object.entries(newsCache);
-
- entries.sort((a,b) =>
-  (Number(b[1]?.createdAt)||0) - (Number(a[1]?.createdAt)||0)
- );
-
- newsCount.textContent  = entries.length;
- listStatus.textContent = entries.length + " خبر";
-
- newsList.innerHTML = "";
-
- if(!entries.length){
-  newsList.innerHTML = '<div class="empty">لا توجد أخبار منشورة.</div>';
-  return;
- }
-
- entries.forEach(([id, news]) => {
-
-  const item = document.createElement("div");
-  item.className = "news-item";
-
-  const img = document.createElement("img");
-  img.alt = "صورة الخبر";
-  if(news.imageUrl){
-   img.src = news.imageUrl;
-   img.onerror = () => img.style.display = "none";
-  }else{
-   img.style.display = "none";
-  }
-
-  const info = document.createElement("div");
-  info.className = "news-info";
-
-  const titleEl = document.createElement("h4");
-  titleEl.textContent = news.title || "بدون عنوان";
-
-  const catEl = document.createElement("small");
-  catEl.textContent = news.category || "عام";
-
-  info.append(titleEl, catEl);
-
-  const actions = document.createElement("div");
-  actions.className = "actions";
-
-  const editBtn = document.createElement("button");
-  editBtn.className = "edit";
-  editBtn.textContent = "تعديل";
-  editBtn.onclick = () => startEdit(id);
-
-  const delBtn = document.createElement("button");
-  delBtn.className = "delete";
-  delBtn.textContent = "حذف";
-  delBtn.onclick = () => deleteNews(id);
-
-  actions.append(editBtn, delBtn);
-  item.append(img, info, actions);
-  newsList.appendChild(item);
- });
+  const entries = Object.entries(newsCache).sort((a,b) => (Number(b[1]?.createdAt)||0) - (Number(a[1]?.createdAt)||0));
+  document.getElementById("newsCount").textContent = entries.length;
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const cat = document.getElementById("filterCategory").value;
+  const st = document.getElementById("filterStatus").value;
+  const filtered = entries.filter(([id,n]) => {
+    if (q && !(n.title||"").toLowerCase().includes(q)) return false;
+    if (cat && n.category !== cat) return false;
+    if (st && (n.status||"published") !== st) return false;
+    return true;
+  });
+  document.getElementById("listStatus").textContent = filtered.length + " نتيجة";
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+  const list = document.getElementById("newsList");
+  list.innerHTML = "";
+  if (!pageItems.length) { list.innerHTML = '<div class="empty">لا توجد نتائج.</div>'; renderPagination(1); return; }
+  pageItems.forEach(([id, n]) => {
+    const el = document.createElement("div");
+    el.className = "news-item";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = selectedIds.has(id);
+    cb.onchange = () => { cb.checked ? selectedIds.add(id) : selectedIds.delete(id); document.getElementById("bulkDeleteBtn").style.display = selectedIds.size ? "inline-block" : "none"; };
+    const img = document.createElement("img");
+    if (n.imageUrl) { img.src = n.imageUrl; img.onerror = () => img.style.display="none"; }
+    else img.style.display = "none";
+    const info = document.createElement("div");
+    info.className = "news-info";
+    const h4 = document.createElement("h4"); h4.textContent = n.title || "بدون عنوان";
+    const meta = document.createElement("small");
+    const stLabel = { published:"منشور", draft:"مسودة", scheduled:"مجدول" }[n.status||"published"];
+    meta.textContent = `${n.category||"عام"} · ${stLabel} · 👁 ${n.views||0}`;
+    info.append(h4, meta);
+    const actions = document.createElement("div"); actions.className = "actions";
+    const edit = document.createElement("button"); edit.className = "btn ghost small"; edit.textContent = "تعديل"; edit.onclick = () => startEdit(id);
+    const del = document.createElement("button"); del.className = "btn danger small"; del.textContent = "حذف"; del.onclick = () => deleteNews(id);
+    actions.append(edit, del);
+    el.append(cb, img, info, actions);
+    list.appendChild(el);
+  });
+  renderPagination(totalPages);
 }
 
-// ======================= إضافة / تعديل =======================
+function renderPagination(totalPages){
+  const p = document.getElementById("pagination"); p.innerHTML = "";
+  if (totalPages <= 1) return;
+  for (let i=1; i<=totalPages; i++){
+    const b = document.createElement("button");
+    b.textContent = i;
+    if (i === currentPage) b.classList.add("active");
+    b.onclick = () => { currentPage = i; renderNews(); };
+    p.appendChild(b);
+  }
+}
+
+["searchInput","filterCategory","filterStatus"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => { currentPage = 1; renderNews(); });
+  document.getElementById(id).addEventListener("change", () => { currentPage = 1; renderNews(); });
+});
+
+document.getElementById("status").addEventListener("change", e => {
+  document.getElementById("scheduleField").style.display = e.target.value === "scheduled" ? "flex" : "none";
+});
+
+document.getElementById("imageFile").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const status = document.getElementById("uploadStatus");
+  status.textContent = "جارٍ الرفع...";
+  try {
+    const r = sRef(storage, `news/${Date.now()}_${file.name}`);
+    await uploadBytes(r, file);
+    document.getElementById("imageUrl").value = await getDownloadURL(r);
+    status.textContent = "✓ تم الرفع";
+    toast("تم رفع الصورة");
+  } catch (err) { status.textContent = "❌ فشل"; toast("فشل الرفع: " + err.message, "error"); }
+});
+
 document.getElementById("newsForm").addEventListener("submit", async e => {
- e.preventDefault();
- if(busy) return;
-
- const title    = document.getElementById("title").value.trim();
- const summary  = document.getElementById("summary").value.trim();
- const category = document.getElementById("category").value;
- const imageUrl = document.getElementById("imageUrl").value.trim();
-
- if(!title || !summary){
-  showMessage("أدخل عنوان الخبر والتفاصيل.", "error");
-  return;
- }
-
- if(
-  !auth.currentUser ||
-  auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL ||
-  !auth.currentUser.emailVerified
- ){
-  showMessage("لا تملك صلاحية النشر.", "error");
-  return;
- }
-
- busy = true;
- publishBtn.disabled = true;
- const isEdit = !!editingId;
- publishBtn.textContent = isEdit ? "جارٍ حفظ التعديل..." : "جارٍ النشر...";
- hideMessage();
-
- const payload = {
-  title,
-  summary,
-  category,
-  imageUrl,
-  updatedAt: Date.now(),
-  author: auth.currentUser.email
- };
-
- try{
-  if(isEdit){
-   await update(ref(db, "news/" + editingId), payload);
-   showMessage("تم تعديل الخبر بنجاح.", "success");
-  }else{
-   const newRef = push(ref(db, "news"));
-   await set(newRef, { ...payload, createdAt: Date.now() });
-   showMessage("تم نشر الخبر بنجاح.", "success");
-  }
-  resetForm();
-
- }catch(error){
-  console.error(error);
-
-  let reason = "تعذر نشر الخبر.";
-  if(error.code === "PERMISSION_DENIED"){
-   reason = "تم رفض العملية من قواعد Realtime Database. تحقق من حساب المدير وتوثيق البريد والقواعد.";
-  }else if(error.code === "NETWORK_ERROR"){
-   reason = "مشكلة في اتصال الإنترنت.";
-  }else if(error.message){
-   reason = error.message;
-  }
-  showMessage(reason, "error");
-
- }finally{
-  busy = false;
-  publishBtn.disabled = false;
-  publishBtn.textContent = isEdit ? "حفظ التعديل" : "نشر الخبر";
- }
+  e.preventDefault();
+  if (busy) return;
+  const title = document.getElementById("title").value.trim();
+  const summary = document.getElementById("summary").value.trim();
+  if (!title || !summary) return toast("أدخل العنوان والملخص", "error");
+  busy = true;
+  const btn = document.getElementById("publishBtn"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
+  const payload = {
+    title, summary,
+    category: document.getElementById("category").value,
+    imageUrl: document.getElementById("imageUrl").value.trim(),
+    tags: document.getElementById("tags").value.split(",").map(t=>t.trim()).filter(Boolean),
+    status: document.getElementById("status").value,
+    content: quill.root.innerHTML,
+    updatedAt: Date.now(),
+    author: auth.currentUser.email
+  };
+  const publishAt = document.getElementById("publishAt").value;
+  if (payload.status === "scheduled" && publishAt) payload.publishAt = new Date(publishAt).getTime();
+  try {
+    if (editingId) {
+      await update(ref(db, "news/"+editingId), payload);
+      await logAction("update", editingId, { title });
+      toast("تم التعديل");
+    } else {
+      const newRef = push(ref(db, "news"));
+      await set(newRef, { ...payload, createdAt: Date.now(), views: 0 });
+      await logAction("create", newRef.key, { title });
+      toast("تم النشر");
+    }
+    resetForm();
+  } catch (err) { toast(err.message, "error"); }
+  finally { busy = false; btn.disabled = false; btn.textContent = editingId ? "حفظ التعديل" : "نشر الخبر"; }
 });
 
-// ======================= بدء التعديل =======================
+document.getElementById("saveDraftBtn").onclick = async () => {
+  const title = document.getElementById("title").value.trim();
+  if (!title) return toast("أدخل عنواناً", "error");
+  const payload = {
+    title, summary: document.getElementById("summary").value.trim(),
+    category: document.getElementById("category").value,
+    imageUrl: document.getElementById("imageUrl").value.trim(),
+    status: "draft", content: quill.root.innerHTML,
+    updatedAt: Date.now(), createdAt: Date.now(),
+    author: auth.currentUser.email, views: 0
+  };
+  try {
+    const newRef = push(ref(db, "news"));
+    await set(newRef, payload);
+    await logAction("create-draft", newRef.key, { title });
+    toast("تم حفظ المسودة");
+    resetForm();
+  } catch (err) { toast(err.message, "error"); }
+};
+
 function startEdit(id){
- const news = newsCache[id];
- if(!news) return;
-
- editingId = id;
-
- document.getElementById("title").value    = news.title    || "";
- document.getElementById("summary").value  = news.summary  || "";
- document.getElementById("category").value = news.category || "العراق";
- document.getElementById("imageUrl").value = news.imageUrl || "";
-
- formTitle.textContent = "تعديل الخبر";
- publishBtn.textContent = "حفظ التعديل";
- cancelEdit.style.display = "inline-block";
-
- hideMessage();
- document.getElementById("addNews").scrollIntoView({ behavior:"smooth" });
+  const n = newsCache[id]; if (!n) return;
+  editingId = id;
+  document.getElementById("title").value = n.title || "";
+  document.getElementById("summary").value = n.summary || "";
+  document.getElementById("category").value = n.category || "العراق";
+  document.getElementById("imageUrl").value = n.imageUrl || "";
+  document.getElementById("tags").value = (n.tags||[]).join(", ");
+  document.getElementById("status").value = n.status || "published";
+  quill.root.innerHTML = n.content || "";
+  document.getElementById("formTitle").textContent = "تعديل الخبر";
+  document.getElementById("publishBtn").textContent = "حفظ التعديل";
+  document.getElementById("cancelEdit").style.display = "inline-block";
+  document.getElementById("addNews").scrollIntoView({behavior:"smooth"});
 }
 
-// ======================= تصفير النموذج =======================
 function resetForm(){
- editingId = null;
- document.getElementById("newsForm").reset();
- formTitle.textContent = "إضافة خبر جديد";
- publishBtn.textContent = "نشر الخبر";
- cancelEdit.style.display = "none";
+  editingId = null;
+  document.getElementById("newsForm").reset();
+  quill.root.innerHTML = "";
+  document.getElementById("imageUrl").value = "";
+  document.getElementById("formTitle").textContent = "إضافة خبر جديد";
+  document.getElementById("publishBtn").textContent = "نشر الخبر";
+  document.getElementById("cancelEdit").style.display = "none";
+  document.getElementById("scheduleField").style.display = "none";
 }
 
-cancelEdit.addEventListener("click", () => {
- resetForm();
- hideMessage();
-});
+document.getElementById("cancelEdit").onclick = resetForm;
 
-// ======================= حذف خبر =======================
 async function deleteNews(id){
- if(!confirm("هل تريد حذف هذا الخبر نهائياً؟")) return;
- try{
-  await remove(ref(db, "news/" + id));
-  showMessage("تم حذف الخبر بنجاح.", "success");
- }catch(error){
-  showMessage("فشل الحذف: " + error.message, "error");
- }
+  if (!confirm("حذف هذا الخبر نهائياً؟")) return;
+  try { await remove(ref(db, "news/"+id)); await logAction("delete", id, {}); toast("تم الحذف"); }
+  catch (err) { toast(err.message, "error"); }
 }
 
-// ======================= تسجيل الخروج =======================
-document.getElementById("logoutBtn").addEventListener("click", async () => {
- try{
-  if(stopNews){ stopNews(); stopNews = null; }
-  await signOut(auth);
-  goHome();
- }catch(error){
-  alert("تعذر تسجيل الخروج: " + error.message);
- }
-});
+document.getElementById("bulkDeleteBtn").onclick = async () => {
+  if (!selectedIds.size) return;
+  if (!confirm(`حذف ${selectedIds.size} خبر؟`)) return;
+  try {
+    await Promise.all([...selectedIds].map(id => remove(ref(db, "news/"+id))));
+    await logAction("bulk-delete", null, { count: selectedIds.size });
+    selectedIds.clear();
+    document.getElementById("bulkDeleteBtn").style.display = "none";
+    toast("تم الحذف");
+  } catch (err) { toast(err.message, "error"); }
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  try { if (stopNews) stopNews(); await signOut(auth); goHome(); }
+  catch (err) { toast(err.message, "error"); }
+};
 
 </script>
 </body>
