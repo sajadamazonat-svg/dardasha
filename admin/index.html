@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -195,11 +194,12 @@ import {
  getAnalytics,isSupported
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
 
-// إعدادات Firebase
+// ======================= إعدادات Firebase =======================
+// ⚠️ استبدل databaseURL بالرابط الفعلي من Firebase Console
 const firebaseConfig = {
  apiKey:"AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
  authDomain:"iraq-pulse-news.firebaseapp.com",
- databaseURL:"ضع_رابط_REALTIME_DATABASE_هنا",
+ databaseURL:"https://iraq-pulse-news-default-rtdb.firebaseio.com",
  projectId:"iraq-pulse-news",
  storageBucket:"iraq-pulse-news.firebasestorage.app",
  messagingSenderId:"335722168250",
@@ -207,291 +207,272 @@ const firebaseConfig = {
  measurementId:"G-61DV02PZWQ"
 };
 
-const ADMIN_EMAIL="ashlhl.iq@gmail.com";
+const ADMIN_EMAIL = "ashlhl.iq@gmail.com";
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getDatabase(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
 isSupported().then(ok=>{
- if(ok)getAnalytics(app);
+ if(ok) getAnalytics(app);
 }).catch(()=>{});
 
-const loading=document.getElementById("loading");
-const dashboard=document.getElementById("dashboard");
-const newsList=document.getElementById("newsList");
-const message=document.getElementById("formMessage");
-const publishBtn=document.getElementById("publishBtn");
+const loading    = document.getElementById("loading");
+const dashboard  = document.getElementById("dashboard");
+const newsList   = document.getElementById("newsList");
+const message    = document.getElementById("formMessage");
+const publishBtn = document.getElementById("publishBtn");
+const cancelEdit = document.getElementById("cancelEdit");
+const formTitle  = document.getElementById("formTitle");
+const listStatus = document.getElementById("listStatus");
+const newsCount  = document.getElementById("newsCount");
 
-let editingId=null;
-let newsCache={};
-let stopNews=null;
-let busy=false;
+let editingId = null;
+let newsCache = {};
+let stopNews  = null;
+let busy      = false;
 
+// ======================= التنقل =======================
 function goHome(){
- window.location.replace("../index.html");
+ window.location.replace("../home/index.html");
 }
 
-function showMessage(text,type){
- message.textContent=text;
- message.className="message "+type;
+// ======================= رسائل النموذج =======================
+function showMessage(text, type){
+ message.textContent = text;
+ message.className = "message " + type;
 }
-
 function hideMessage(){
- message.textContent="";
- message.className="message";
+ message.textContent = "";
+ message.className = "message";
 }
 
-// التحقق من المدير
-onAuthStateChanged(auth,async user=>{
- if(!user){
-  goHome();
-  return;
- }
+// ======================= التحقق من المدير =======================
+onAuthStateChanged(auth, async user => {
+ if(!user){ goHome(); return; }
 
  try{
   await user.reload();
-  const current=auth.currentUser;
+  const current = auth.currentUser;
 
-  if(
-   !current ||
-   !current.email ||
-   current.email.toLowerCase()!==ADMIN_EMAIL ||
-   current.emailVerified!==true
-  ){
-   goHome();
-   return;
-  }
+  const isAdmin =
+   current &&
+   current.email &&
+   current.email.toLowerCase() === ADMIN_EMAIL &&
+   current.emailVerified === true;
 
-  document.getElementById("adminEmail").textContent=current.email;
-  loading.style.display="none";
-  dashboard.style.display="block";
+  if(!isAdmin){ goHome(); return; }
+
+  document.getElementById("adminEmail").textContent = current.email;
+  loading.style.display   = "none";
+  dashboard.style.display = "block";
+
   listenToNews();
 
- }catch(error){
+ }catch(err){
+  console.error(err);
   goHome();
  }
 });
 
-// جلب الأخبار مباشرة من Realtime Database
+// ======================= جلب الأخبار =======================
 function listenToNews(){
+ const newsRef = ref(db, "news");
 
- const newsRef=ref(db,"news");
-
- stopNews=onValue(newsRef,snapshot=>{
-  newsCache=snapshot.val()||{};
+ stopNews = onValue(newsRef, snapshot => {
+  newsCache = snapshot.val() || {};
   renderNews();
- },error=>{
-  document.getElementById("listStatus").textContent=
-   "فشل تحميل الأخبار: "+error.message;
-  newsList.innerHTML='<div class="empty">تعذر تحميل الأخبار.</div>';
+ }, error => {
+  listStatus.textContent = "فشل تحميل الأخبار: " + error.message;
+  newsList.innerHTML = '<div class="empty">تعذر تحميل الأخبار.</div>';
  });
-
 }
 
+// ======================= عرض الأخبار =======================
 function renderNews(){
+ const entries = Object.entries(newsCache);
 
- const entries=Object.entries(newsCache);
-
- entries.sort((a,b)=>
-  (Number(b[1]?.createdAt)||0)-(Number(a[1]?.createdAt)||0)
+ entries.sort((a,b) =>
+  (Number(b[1]?.createdAt)||0) - (Number(a[1]?.createdAt)||0)
  );
 
- document.getElementById("newsCount").textContent=entries.length;
- document.getElementById("listStatus").textContent=
-  entries.length+" خبر";
+ newsCount.textContent  = entries.length;
+ listStatus.textContent = entries.length + " خبر";
 
- newsList.innerHTML="";
+ newsList.innerHTML = "";
 
  if(!entries.length){
-  newsList.innerHTML='<div class="empty">لا توجد أخبار منشورة.</div>';
+  newsList.innerHTML = '<div class="empty">لا توجد أخبار منشورة.</div>';
   return;
  }
 
- entries.forEach(([id,news])=>{
+ entries.forEach(([id, news]) => {
 
-  const item=document.createElement("div");
-  item.className="news-item";
+  const item = document.createElement("div");
+  item.className = "news-item";
 
-  const img=document.createElement("img");
-  img.src=news.imageUrl||"";
-  img.alt="صورة الخبر";
-  img.onerror=()=>img.style.display="none";
+  const img = document.createElement("img");
+  img.alt = "صورة الخبر";
+  if(news.imageUrl){
+   img.src = news.imageUrl;
+   img.onerror = () => img.style.display = "none";
+  }else{
+   img.style.display = "none";
+  }
 
-  const info=document.createElement("div");
-  info.className="news-info";
+  const info = document.createElement("div");
+  info.className = "news-info";
 
-  const title=document.createElement("h4");
-  title.textContent=news.title||"بدون عنوان";
+  const titleEl = document.createElement("h4");
+  titleEl.textContent = news.title || "بدون عنوان";
 
-  const category=document.createElement("small");
-  category.textContent=news.category||"عام";
+  const catEl = document.createElement("small");
+  catEl.textContent = news.category || "عام";
 
-  info.append(title,category);
+  info.append(titleEl, catEl);
 
-  const actions=document.createElement("div");
-  actions.className="actions";
+  const actions = document.createElement("div");
+  actions.className = "actions";
 
-  const edit=document.createElement("button");
-  edit.className="edit";
-  edit.textContent="تعديل";
-  edit.onclick=()=>startEdit(id);
+  const editBtn = document.createElement("button");
+  editBtn.className = "edit";
+  editBtn.textContent = "تعديل";
+  editBtn.onclick = () => startEdit(id);
 
-  const del=document.createElement("button");
-  del.className="delete";
-  del.textContent="حذف";
-  del.onclick=()=>deleteNews(id);
+  const delBtn = document.createElement("button");
+  delBtn.className = "delete";
+  delBtn.textContent = "حذف";
+  delBtn.onclick = () => deleteNews(id);
 
-  actions.append(edit,del);
-  item.append(img,info,actions);
+  actions.append(editBtn, delBtn);
+  item.append(img, info, actions);
   newsList.appendChild(item);
-
  });
-
 }
 
-// إضافة أو تعديل خبر
-document.getElementById("newsForm").addEventListener("submit",async e=>{
-
+// ======================= إضافة / تعديل =======================
+document.getElementById("newsForm").addEventListener("submit", async e => {
  e.preventDefault();
+ if(busy) return;
 
- if(busy)return;
+ const title    = document.getElementById("title").value.trim();
+ const summary  = document.getElementById("summary").value.trim();
+ const category = document.getElementById("category").value;
+ const imageUrl = document.getElementById("imageUrl").value.trim();
 
- const title=document.getElementById("title").value.trim();
- const summary=document.getElementById("summary").value.trim();
- const category=document.getElementById("category").value;
- const imageUrl=document.getElementById("imageUrl").value.trim();
-
- if(!title||!summary){
-  showMessage("أدخل عنوان الخبر والتفاصيل.","error");
+ if(!title || !summary){
+  showMessage("أدخل عنوان الخبر والتفاصيل.", "error");
   return;
  }
 
- if(!auth.currentUser ||
- auth.currentUser.email?.toLowerCase()!==ADMIN_EMAIL ||
- !auth.currentUser.emailVerified){
-  showMessage("لا تملك صلاحية النشر.","error");
+ if(
+  !auth.currentUser ||
+  auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL ||
+  !auth.currentUser.emailVerified
+ ){
+  showMessage("لا تملك صلاحية النشر.", "error");
   return;
  }
 
- busy=true;
- publishBtn.disabled=true;
- publishBtn.textContent=editingId?"جارٍ حفظ التعديل...":"جارٍ النشر...";
+ busy = true;
+ publishBtn.disabled = true;
+ const isEdit = !!editingId;
+ publishBtn.textContent = isEdit ? "جارٍ حفظ التعديل..." : "جارٍ النشر...";
  hideMessage();
 
- const payload={
+ const payload = {
   title,
   summary,
   category,
   imageUrl,
-  updatedAt:Date.now(),
-  author:auth.currentUser.email
+  updatedAt: Date.now(),
+  author: auth.currentUser.email
  };
 
  try{
-
-  if(editingId){
-
-   await update(ref(db,"news/"+editingId),payload);
-   showMessage("تم تعديل الخبر بنجاح.","success");
-
+  if(isEdit){
+   await update(ref(db, "news/" + editingId), payload);
+   showMessage("تم تعديل الخبر بنجاح.", "success");
   }else{
-
-   const newRef=push(ref(db,"news"));
-   await set(newRef,{
-    ...payload,
-    createdAt:Date.now()
-   });
-
-   showMessage("تم نشر الخبر بنجاح.","success");
-
+   const newRef = push(ref(db, "news"));
+   await set(newRef, { ...payload, createdAt: Date.now() });
+   showMessage("تم نشر الخبر بنجاح.", "success");
   }
-
   resetForm();
 
  }catch(error){
-
   console.error(error);
 
-  let reason="تعذر نشر الخبر.";
-
-  if(error.code==="PERMISSION_DENIED"){
-   reason="تم رفض العملية من قواعد Realtime Database. تحقق من حساب المدير وتوثيق البريد والقواعد.";
-  }else if(error.code==="NETWORK_ERROR"){
-   reason="مشكلة في اتصال الإنترنت.";
-  }else{
-   reason=error.message||reason;
+  let reason = "تعذر نشر الخبر.";
+  if(error.code === "PERMISSION_DENIED"){
+   reason = "تم رفض العملية من قواعد Realtime Database. تحقق من حساب المدير وتوثيق البريد والقواعد.";
+  }else if(error.code === "NETWORK_ERROR"){
+   reason = "مشكلة في اتصال الإنترنت.";
+  }else if(error.message){
+   reason = error.message;
   }
-
-  showMessage(reason,"error");
+  showMessage(reason, "error");
 
  }finally{
-
-  busy=false;
-  publishBtn.disabled=false;
-  publishBtn.textContent=editingId?"حفظ التعديل":"نشر الخبر";
-
+  busy = false;
+  publishBtn.disabled = false;
+  publishBtn.textContent = isEdit ? "حفظ التعديل" : "نشر الخبر";
  }
-
 });
 
+// ======================= بدء التعديل =======================
 function startEdit(id){
+ const news = newsCache[id];
+ if(!news) return;
 
- const news=newsCache[id];
- if(!news)return;
+ editingId = id;
 
- editingId=id;
+ document.getElementById("title").value    = news.title    || "";
+ document.getElementById("summary").value  = news.summary  || "";
+ document.getElementById("category").value = news.category || "العراق";
+ document.getElementById("imageUrl").value = news.imageUrl || "";
 
- document.getElementById("title").value=news.title||"";
- document.getElementById("summary").value=news.summary||"";
- document.getElementById("category").value=news.category||"العراق";
- document.getElementById("imageUrl").value=news.imageUrl||"";
-
- document.getElementById("formTitle").textContent="تعديل الخبر";
- publishBtn.textContent="حفظ التعديل";
- document.getElementById("cancelEdit").style.display="inline-block";
+ formTitle.textContent = "تعديل الخبر";
+ publishBtn.textContent = "حفظ التعديل";
+ cancelEdit.style.display = "inline-block";
 
  hideMessage();
- document.getElementById("addNews").scrollIntoView({behavior:"smooth"});
-
+ document.getElementById("addNews").scrollIntoView({ behavior:"smooth" });
 }
 
+// ======================= تصفير النموذج =======================
 function resetForm(){
-
- editingId=null;
+ editingId = null;
  document.getElementById("newsForm").reset();
- document.getElementById("formTitle").textContent="إضافة خبر جديد";
- publishBtn.textContent="نشر الخبر";
- document.getElementById("cancelEdit").style.display="none";
-
+ formTitle.textContent = "إضافة خبر جديد";
+ publishBtn.textContent = "نشر الخبر";
+ cancelEdit.style.display = "none";
 }
 
-document.getElementById("cancelEdit").addEventListener("click",()=>{
+cancelEdit.addEventListener("click", () => {
  resetForm();
  hideMessage();
 });
 
+// ======================= حذف خبر =======================
 async function deleteNews(id){
-
- if(!confirm("هل تريد حذف هذا الخبر نهائياً؟"))return;
-
+ if(!confirm("هل تريد حذف هذا الخبر نهائياً؟")) return;
  try{
-  await remove(ref(db,"news/"+id));
-  showMessage("تم حذف الخبر بنجاح.","success");
+  await remove(ref(db, "news/" + id));
+  showMessage("تم حذف الخبر بنجاح.", "success");
  }catch(error){
-  showMessage("فشل الحذف: "+error.message,"error");
+  showMessage("فشل الحذف: " + error.message, "error");
  }
-
 }
 
-// تسجيل الخروج
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
+// ======================= تسجيل الخروج =======================
+document.getElementById("logoutBtn").addEventListener("click", async () => {
  try{
-  if(stopNews)stopNews();
+  if(stopNews){ stopNews(); stopNews = null; }
   await signOut(auth);
   goHome();
  }catch(error){
-  alert("تعذر تسجيل الخروج: "+error.message);
+  alert("تعذر تسجيل الخروج: " + error.message);
  }
 });
 
