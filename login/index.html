@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -22,6 +23,7 @@ body {
   justify-content: center;
   align-items: center;
   padding: 20px;
+  font-weight: 700;
 }
 
 .login-container {
@@ -39,7 +41,7 @@ body {
 
 .brand h1 {
   font-size: 32px;
-  font-weight: bold;
+  font-weight: 900;
 }
 
 .brand span {
@@ -58,6 +60,7 @@ body {
 .heading h2 {
   font-size: 23px;
   margin-bottom: 10px;
+  font-weight: 900;
 }
 
 .heading p {
@@ -83,8 +86,8 @@ body {
 .field label {
   display: block;
   font-size: 14px;
-  font-weight: bold;
   margin-bottom: 9px;
+  font-weight: 900;
 }
 
 .field input {
@@ -94,6 +97,7 @@ body {
   outline: none;
   font-size: 14px;
   background: #fff;
+  font-weight: 700;
 }
 
 .field input:focus {
@@ -118,6 +122,7 @@ body {
   color: #555;
   cursor: pointer;
   font-size: 12px;
+  font-weight: 900;
 }
 
 .remember {
@@ -145,7 +150,7 @@ button {
   padding: 13px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 900;
   margin-bottom: 12px;
   transition: .2s;
 }
@@ -201,7 +206,7 @@ button {
 
 .links a {
   color: #111;
-  font-weight: bold;
+  font-weight: 900;
   text-decoration: none;
 }
 
@@ -274,6 +279,7 @@ footer {
           placeholder="أدخل كلمة المرور"
           autocomplete="current-password"
           required>
+
         <button type="button" class="show-password" id="showPassword">
           إظهار
         </button>
@@ -299,7 +305,7 @@ footer {
         <path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.8-6.1z"/>
         <path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.4-5.8L32 36.5c-2.1 1.4-4.8 2.3-8 2.3-6.3 0-11.7-4.3-13.6-10l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
       </svg>
-      <span>المتابعة باستخدام Google</span>
+      <span id="googleText">المتابعة باستخدام Google</span>
     </span>
   </button>
 
@@ -362,12 +368,15 @@ googleProvider.setCustomParameters({
   prompt: "select_account"
 });
 
+const ADMIN_EMAIL = "ashlhl.iq@gmail.com";
+
 const message = document.getElementById("message");
 const loginBtn = document.getElementById("loginBtn");
 const googleBtn = document.getElementById("googleBtn");
 const guestBtn = document.getElementById("guestBtn");
 
 let redirecting = false;
+let navigationStarted = false;
 
 function showMessage(text) {
   message.textContent = text;
@@ -379,8 +388,22 @@ function hideMessage() {
   message.style.display = "none";
 }
 
-function goToNews() {
-  window.location.replace("../news/index.html");
+// تحديد وجهة المستخدم
+function routeUser(user) {
+  if (!user || navigationStarted) return;
+
+  navigationStarted = true;
+
+  const isAdmin =
+    user.email &&
+    user.email.toLowerCase() === ADMIN_EMAIL &&
+    user.emailVerified === true;
+
+  if (isAdmin) {
+    window.location.replace("../admin/index.html");
+  } else {
+    window.location.replace("../home/index.html");
+  }
 }
 
 function translateError(error) {
@@ -412,11 +435,8 @@ function translateError(error) {
     "auth/unauthorized-domain":
       "نطاق الموقع غير مضاف إلى Authorized domains في Firebase.",
 
-    "auth/invalid-oauth-client-id":
-      "معرّف Google OAuth غير صحيح. راجع إعدادات Google في Firebase.",
-
     "auth/popup-blocked":
-      "المتصفح منع نافذة Google. ستتم تجربة تسجيل الدخول بطريقة التحويل.",
+      "المتصفح منع نافذة Google. ستتم تجربة طريقة أخرى.",
 
     "auth/popup-closed-by-user":
       "أغلقت نافذة تسجيل الدخول قبل إكمال العملية.",
@@ -425,7 +445,7 @@ function translateError(error) {
       "هناك نافذة تسجيل دخول أخرى قيد التنفيذ.",
 
     "auth/account-exists-with-different-credential":
-      "هذا البريد مسجل بطريقة دخول مختلفة. استخدم طريقة الدخول الأصلية.",
+      "هذا البريد مسجل بطريقة دخول مختلفة.",
 
     "auth/web-storage-unsupported":
       "المتصفح لا يدعم التخزين المطلوب لتسجيل الدخول."
@@ -444,26 +464,26 @@ async function preparePersistence() {
   await setPersistence(auth, persistence);
 }
 
-// فحص نتيجة تسجيل الدخول بالتحويل
+// معالجة تسجيل الدخول بالتحويل من Google
 try {
   const result = await getRedirectResult(auth);
 
-  if (result && result.user) {
-    goToNews();
+  if (result?.user) {
+    routeUser(result.user);
   }
 } catch (error) {
   console.error("Google redirect error:", error);
   showMessage(translateError(error));
 }
 
-// فحص حالة المستخدم
+// التحقق من الجلسة الحالية
 onAuthStateChanged(auth, (user) => {
   if (user && !redirecting) {
-    goToNews();
+    routeUser(user);
   }
 });
 
-// تسجيل الدخول بالبريد وكلمة المرور
+// تسجيل الدخول بالبريد
 document.getElementById("loginForm")
 .addEventListener("submit", async (event) => {
 
@@ -476,13 +496,13 @@ document.getElementById("loginForm")
   try {
     await preparePersistence();
 
-    await signInWithEmailAndPassword(
+    const result = await signInWithEmailAndPassword(
       auth,
       document.getElementById("email").value.trim(),
       document.getElementById("password").value
     );
 
-    goToNews();
+    routeUser(result.user);
 
   } catch (error) {
     console.error(error);
@@ -497,9 +517,8 @@ document.getElementById("loginForm")
 googleBtn.addEventListener("click", async () => {
 
   hideMessage();
-
   googleBtn.disabled = true;
-  googleBtn.querySelector("span span").textContent =
+  document.getElementById("googleText").textContent =
     "جارٍ الاتصال بحساب Google...";
 
   try {
@@ -510,12 +529,9 @@ googleBtn.addEventListener("click", async () => {
       googleProvider
     );
 
-    if (result.user) {
-      goToNews();
-    }
+    routeUser(result.user);
 
   } catch (error) {
-
     console.error("Google sign in:", error);
 
     if (
@@ -536,7 +552,7 @@ googleBtn.addEventListener("click", async () => {
     }
 
     googleBtn.disabled = false;
-    googleBtn.querySelector("span span").textContent =
+    document.getElementById("googleText").textContent =
       "المتابعة باستخدام Google";
   }
 });
@@ -550,8 +566,9 @@ guestBtn.addEventListener("click", async () => {
 
   try {
     await preparePersistence();
-    await signInAnonymously(auth);
-    goToNews();
+
+    const result = await signInAnonymously(auth);
+    routeUser(result.user);
 
   } catch (error) {
     console.error(error);
