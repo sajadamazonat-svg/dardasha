@@ -4,29 +4,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة تحكم المدير | نبض العراق</title>
+  <title>الإدارة | نبض العراق</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: Arial, sans-serif;
       background: #f5f5f5;
       color: #171717;
-      font-family: Arial, sans-serif;
     }
 
-    #loading {
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    .loading {
       position: fixed;
       inset: 0;
+      background: white;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       align-items: center;
-      background: #fff;
+      justify-content: center;
+      flex-direction: column;
       z-index: 9999;
       font-weight: bold;
     }
@@ -45,70 +46,422 @@
       to { transform: rotate(360deg); }
     }
 
-    #adminContent {
-      display: none;
-    }
+    #dashboard { display: none; }
 
     header {
+      height: 70px;
       background: #111;
       color: white;
-      padding: 20px;
-      font-size: 21px;
-      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 25px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
-    main {
-      max-width: 1000px;
-      margin: 35px auto;
-      padding: 20px;
+    header h2 {
+      margin: 0;
+      font-size: 20px;
     }
 
-    .panel {
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 2px 12px #0000000c;
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-left span {
+      font-size: 13px;
+      color: #ccc;
     }
 
     .logout {
+      background: white;
+      color: #111;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: auto;
+      padding: 25px 18px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      font-size: 27px;
+      margin: 0 0 8px;
+    }
+
+    .welcome p {
+      color: #777;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      border: 1px solid #eaeaea;
+      cursor: pointer;
+      transition: .2s;
+      text-decoration: none;
+      color: #171717;
+      display: block;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 20px #0000000c;
+    }
+
+    .card-icon {
+      width: 43px;
+      height: 43px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: #888;
+      margin: 0;
+    }
+
+    .number {
+      font-size: 28px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    .section {
+      background: white;
+      border: 1px solid #eaeaea;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .section-title h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      outline: none;
+      background: white;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #111;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .primary-btn {
       background: #111;
       color: white;
       border: 0;
-      padding: 12px 22px;
       border-radius: 7px;
+      padding: 13px 22px;
       cursor: pointer;
       font-weight: bold;
+    }
+
+    .primary-btn:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .news-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .news-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 13px;
+      border: 1px solid #eee;
+      border-radius: 9px;
+    }
+
+    .news-item img {
+      width: 75px;
+      height: 65px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #eee;
+    }
+
+    .news-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .news-info h4 {
+      margin: 0 0 7px;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .news-info small {
+      color: #888;
+    }
+
+    .delete-btn {
+      background: #fff0f0;
+      color: #c62828;
+      border: 0;
+      padding: 9px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      border-radius: 7px;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .message.success {
+      display: block;
+      background: #e8f5e9;
+      color: #236b2b;
+    }
+
+    .message.error {
+      display: block;
+      background: #ffebee;
+      color: #b71c1c;
+    }
+
+    .empty {
+      color: #888;
+      text-align: center;
+      padding: 25px;
+    }
+
+    footer {
+      text-align: center;
+      color: #999;
+      padding: 25px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 800px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 500px) {
+      header { padding: 0 13px; }
+      header h2 { font-size: 16px; }
+      .header-left span { display: none; }
+      .cards { gap: 10px; }
+      .card { padding: 15px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .news-item { flex-wrap: wrap; }
+      .news-item img { width: 60px; height: 60px; }
     }
   </style>
 </head>
 
 <body>
 
-  <div id="loading">
+  <div class="loading" id="loading">
     <div class="spinner"></div>
     جارٍ التحقق من صلاحيات المدير...
   </div>
 
-  <div id="adminContent">
+  <div id="dashboard">
 
     <header>
-      نبض العراق | لوحة تحكم المدير
+      <h2>نبض العراق | الإدارة</h2>
+
+      <div class="header-left">
+        <span id="adminEmail"></span>
+        <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+      </div>
     </header>
 
-    <main>
-      <div class="panel">
-        <h2>مرحباً بك في لوحة التحكم</h2>
-        <p>تم التحقق من صلاحيات حساب المدير بنجاح.</p>
+    <main class="container">
 
-        <p id="adminEmail"></p>
-
-        <!-- أضف محتويات لوحة التحكم هنا -->
-
-        <button class="logout" id="logoutBtn">
-          تسجيل الخروج
-        </button>
+      <div class="welcome">
+        <h1>لوحة الإدارة</h1>
+        <p>إدارة محتوى وأخبار موقع نبض العراق.</p>
       </div>
+
+      <!-- بطاقات الإدارة -->
+      <div class="cards">
+
+        <a class="card" href="#addNews">
+          <div class="card-icon">＋</div>
+          <h3>إضافة خبر</h3>
+          <p>نشر خبر جديد على الموقع</p>
+        </a>
+
+        <a class="card" href="#manageNews">
+          <div class="card-icon">▤</div>
+          <h3>إدارة الأخبار</h3>
+          <p>عرض وحذف الأخبار المنشورة</p>
+        </a>
+
+        <div class="card">
+          <div class="card-icon">▣</div>
+          <h3>إجمالي الأخبار</h3>
+          <p>عدد الأخبار في قاعدة البيانات</p>
+          <div class="number" id="newsCount">0</div>
+        </div>
+
+        <a class="card" href="../home/index.html">
+          <div class="card-icon">⌂</div>
+          <h3>عرض الموقع</h3>
+          <p>الانتقال إلى الموقع الرئيسي</p>
+        </a>
+
+      </div>
+
+      <!-- إضافة خبر -->
+      <section class="section" id="addNews">
+
+        <div class="section-title">
+          <h2>إضافة خبر جديد</h2>
+        </div>
+
+        <form id="newsForm">
+
+          <div class="form-grid">
+
+            <div class="field full">
+              <label for="title">عنوان الخبر</label>
+              <input id="title" type="text" required maxlength="180"
+                placeholder="اكتب عنوان الخبر">
+            </div>
+
+            <div class="field">
+              <label for="category">القسم</label>
+              <select id="category" required>
+                <option value="العراق">العراق</option>
+                <option value="السياسة">السياسة</option>
+                <option value="الاقتصاد">الاقتصاد</option>
+                <option value="الرياضة">الرياضة</option>
+                <option value="المحافظات">المحافظات</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="imageUrl">رابط صورة الخبر</label>
+              <input id="imageUrl" type="url"
+                placeholder="https://example.com/image.jpg">
+            </div>
+
+            <div class="field full">
+              <label for="summary">تفاصيل الخبر</label>
+              <textarea id="summary" required
+                placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
+            </div>
+
+          </div>
+
+          <br>
+
+          <button class="primary-btn" id="publishBtn" type="submit">
+            نشر الخبر
+          </button>
+
+          <div class="message" id="formMessage"></div>
+
+        </form>
+
+      </section>
+
+      <!-- إدارة الأخبار -->
+      <section class="section" id="manageNews">
+
+        <div class="section-title">
+          <h2>الأخبار المنشورة</h2>
+          <span id="listStatus">جارٍ التحميل...</span>
+        </div>
+
+        <div class="news-list" id="newsList">
+          <div class="empty">جارٍ تحميل الأخبار...</div>
+        </div>
+
+      </section>
+
     </main>
+
+    <footer>
+      نبض العراق - لوحة الإدارة
+    </footer>
 
   </div>
 
@@ -118,11 +471,29 @@
       from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
     import {
+      getAnalytics,
+      isSupported
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
+
+    import {
       getAuth,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    // إعدادات Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
       authDomain: "iraq-pulse-news.firebaseapp.com",
@@ -137,18 +508,26 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    isSupported().then(supported => {
+      if (supported) getAnalytics(app);
+    }).catch(() => {});
 
     const loading = document.getElementById("loading");
-    const adminContent = document.getElementById("adminContent");
+    const dashboard = document.getElementById("dashboard");
 
-    function redirectHome() {
+    let unsubscribeNews = null;
+
+    function goHome() {
       window.location.replace("../index.html");
     }
 
+    // التحقق من المدير
     onAuthStateChanged(auth, async (user) => {
 
       if (!user) {
-        redirectHome();
+        goHome();
         return;
       }
 
@@ -163,30 +542,196 @@
           currentUser.email.toLowerCase() !== ADMIN_EMAIL ||
           currentUser.emailVerified !== true
         ) {
-          redirectHome();
+          goHome();
           return;
         }
 
         document.getElementById("adminEmail").textContent =
-          "حساب المدير: " + currentUser.email;
+          currentUser.email;
 
         loading.style.display = "none";
-        adminContent.style.display = "block";
+        dashboard.style.display = "block";
+
+        loadNews();
 
       } catch (error) {
-        redirectHome();
+        goHome();
       }
 
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-        redirectHome();
-      } catch (error) {
-        alert("تعذر تسجيل الخروج، حاول مرة أخرى.");
+    // عرض الأخبار مباشرة من Firestore
+    function loadNews() {
+
+      const newsList = document.getElementById("newsList");
+      const listStatus = document.getElementById("listStatus");
+
+      const newsQuery = query(
+        collection(db, "news"),
+        orderBy("createdAt", "desc")
+      );
+
+      unsubscribeNews = onSnapshot(newsQuery, (snapshot) => {
+
+        document.getElementById("newsCount").textContent =
+          snapshot.size;
+
+        listStatus.textContent =
+          snapshot.size + " خبر";
+
+        if (snapshot.empty) {
+          newsList.innerHTML =
+            '<div class="empty">لا توجد أخبار منشورة حالياً.</div>';
+          return;
+        }
+
+        newsList.innerHTML = "";
+
+        snapshot.forEach((newsDoc) => {
+
+          const news = newsDoc.data();
+
+          const item = document.createElement("div");
+          item.className = "news-item";
+
+          const img = document.createElement("img");
+          img.src = news.imageUrl || "";
+          img.alt = "صورة الخبر";
+          img.onerror = () => {
+            img.style.visibility = "hidden";
+          };
+
+          const info = document.createElement("div");
+          info.className = "news-info";
+
+          const title = document.createElement("h4");
+          title.textContent = news.title || "بدون عنوان";
+
+          const category = document.createElement("small");
+          category.textContent = news.category || "عام";
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "delete-btn";
+          deleteButton.textContent = "حذف";
+
+          deleteButton.addEventListener("click", async () => {
+
+            const confirmed = confirm(
+              "هل أنت متأكد من حذف هذا الخبر؟"
+            );
+
+            if (!confirmed) return;
+
+            try {
+              await deleteDoc(doc(db, "news", newsDoc.id));
+            } catch (error) {
+              alert("تعذر حذف الخبر. تحقق من صلاحيات Firestore.");
+            }
+
+          });
+
+          info.append(title, category);
+          item.append(img, info, deleteButton);
+          newsList.appendChild(item);
+
+        });
+
+      }, (error) => {
+
+        listStatus.textContent = "خطأ في التحميل";
+
+        newsList.innerHTML =
+          '<div class="empty">تعذر تحميل الأخبار. تحقق من قواعد Firestore واتصال الإنترنت.</div>';
+
+        console.error(error);
+
+      });
+
+    }
+
+    // نشر خبر جديد
+    document.getElementById("newsForm").addEventListener(
+      "submit",
+      async (event) => {
+
+        event.preventDefault();
+
+        const publishBtn = document.getElementById("publishBtn");
+        const message = document.getElementById("formMessage");
+
+        const title = document.getElementById("title").value.trim();
+        const category = document.getElementById("category").value;
+        const summary = document.getElementById("summary").value.trim();
+        const imageUrl = document.getElementById("imageUrl").value.trim();
+
+        if (!title || !summary) {
+          showMessage("يرجى ملء عنوان الخبر والتفاصيل.", "error");
+          return;
+        }
+
+        publishBtn.disabled = true;
+        publishBtn.textContent = "جارٍ النشر...";
+
+        try {
+
+          await addDoc(collection(db, "news"), {
+            title,
+            category,
+            summary,
+            imageUrl,
+            createdAt: serverTimestamp(),
+            author: auth.currentUser.email
+          });
+
+          document.getElementById("newsForm").reset();
+
+          showMessage("تم نشر الخبر بنجاح.", "success");
+
+        } catch (error) {
+
+          console.error(error);
+
+          showMessage(
+            "فشل النشر. تحقق من قواعد Firestore.",
+            "error"
+          );
+
+        } finally {
+
+          publishBtn.disabled = false;
+          publishBtn.textContent = "نشر الخبر";
+
+        }
+
       }
-    });
+    );
+
+    function showMessage(text, type) {
+
+      const message = document.getElementById("formMessage");
+
+      message.textContent = text;
+      message.className = "message " + type;
+
+    }
+
+    // تسجيل الخروج
+    document.getElementById("logoutBtn").addEventListener(
+      "click",
+      async () => {
+
+        try {
+          if (unsubscribeNews) unsubscribeNews();
+
+          await signOut(auth);
+          goHome();
+
+        } catch (error) {
+          alert("تعذر تسجيل الخروج.");
+        }
+
+      }
+    );
 
   </script>
 
