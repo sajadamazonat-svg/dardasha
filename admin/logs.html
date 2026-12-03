@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل العمليات | نبض العراق</title>
+<style>
+:root{--bg:#f4f4f4;--card:#fff;--text:#111;--muted:#777;--border:#e8e8e8;--accent:#111;--accent-fg:#fff}
+[data-theme="dark"]{--bg:#0f0f0f;--card:#1a1a1a;--text:#eee;--muted:#999;--border:#2a2a2a;--accent:#fff;--accent-fg:#111}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-weight:700}
+a{color:inherit;text-decoration:none}
+header{background:var(--accent);color:var(--accent-fg);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{font-size:18px}
+header a{padding:8px 14px;background:var(--accent-fg);color:var(--accent);border-radius:7px;font-weight:900;font-size:13px}
+main{max-width:1000px;margin:auto;padding:20px 14px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.log-list{display:grid;gap:10px}
+.log-row{padding:12px;border:1px solid var(--border);border-radius:8px;font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.log-row .badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900}
+.badge.create{background:rgba(76,175,80,.15);color:#2e7d32}
+.badge.update{background:rgba(33,150,243,.15);color:#1565c0}
+.badge.delete{background:rgba(244,67,54,.15);color:#c62828}
+.badge.bulk-delete{background:rgba(244,67,54,.15);color:#c62828}
+.badge.create-draft{background:rgba(158,158,158,.15);color:#555}
+.log-meta{font-size:11px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📝 سجل العمليات</h1>
+  <a href="index.html">← لوحة التحكم</a>
+</header>
+
+<main>
+<div class="panel">
+  <div class="log-list" id="logList"><div class="empty">جارٍ التحميل...</div></div>
+</div>
+</main>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
+  authDomain: "iraq-pulse-news.firebaseapp.com",
+  databaseURL: "https://iraq-pulse-news-default-rtdb.firebaseio.com",
+  projectId: "iraq-pulse-news",
+  storageBucket: "iraq-pulse-news.firebasestorage.app",
+  messagingSenderId: "335722168250",
+  appId: "1:335722168250:web:2e066c9a878b78d244e783"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const ADMIN_EMAIL = "ashlhl.iq@gmail.com";
+
+document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || "light");
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { location.replace("../login/index.html"); return; }
+  if (user.email?.toLowerCase() !== ADMIN_EMAIL || !user.emailVerified) {
+    location.replace("../home/index.html"); return;
+  }
+  loadLogs();
+});
+
+function loadLogs(){
+  onValue(ref(db, "logs"), snap => {
+    const val = snap.val() || {};
+    const entries = Object.entries(val).sort((a,b) => (b[1].at||0) - (a[1].at||0)).slice(0, 200);
+    const box = document.getElementById("logList");
+    box.innerHTML = "";
+    if (!entries.length) { box.innerHTML = '<div class="empty">لا توجد عمليات مسجلة</div>'; return; }
+    const labels = { create:"نشر", update:"تعديل", delete:"حذف", "bulk-delete":"حذف جماعي", "create-draft":"مسودة" };
+    entries.forEach(([id, l]) => {
+      const row = document.createElement("div");
+      row.className = "log-row";
+      const date = new Date(l.at).toLocaleString("ar-IQ");
+      row.innerHTML = `
+        <span class="badge ${l.action}">${labels[l.action] || l.action}</span>
+        <span style="flex:1">${l.details?.title || l.newsId || "—"}</span>
+        <span class="log-meta">${l.by} · ${date}</span>
+      `;
+      box.appendChild(row);
+    });
+  });
+}
+
+</script>
+</body>
+</html>
