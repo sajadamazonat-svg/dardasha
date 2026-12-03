@@ -1,89 +1,167 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="theme-color" content="#000000">
   <title>نبض العراق | IRAQ PULSE</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
       min-height: 100vh;
       background: #fff;
       color: #000;
-      font-family: Arial, sans-serif;
+      font-family: Tahoma, Arial, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 20%, #00000008 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, #00000008 0%, transparent 45%);
+      pointer-events: none;
+      z-index: -1;
     }
 
     .welcome {
       width: 100%;
-      max-width: 430px;
+      max-width: 460px;
       text-align: center;
+      animation: fadeUp .7s ease both;
     }
 
-    .logo {
-      font-size: 38px;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 6px 14px;
+      border: 1px solid #000;
+      border-radius: 50px;
+      margin-bottom: 24px;
       font-weight: bold;
-      margin-bottom: 12px;
-    }
-
-    .english {
-      font-size: 14px;
-      letter-spacing: 5px;
       direction: ltr;
     }
 
+    .logo {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+    }
+
+    .english {
+      font-size: 13px;
+      letter-spacing: 6px;
+      direction: ltr;
+      color: #555;
+      font-weight: bold;
+    }
+
     .divider {
-      width: 55px;
+      width: 60px;
       height: 2px;
       background: #000;
-      margin: 35px auto;
+      margin: 32px auto;
+      border-radius: 2px;
     }
 
     h2 {
       font-size: 24px;
-      margin-bottom: 15px;
+      margin-bottom: 16px;
+      font-weight: 900;
     }
 
     .description {
-      font-size: 16px;
+      font-size: 15px;
       line-height: 2;
       color: #444;
-      margin-bottom: 35px;
+      margin-bottom: 36px;
     }
 
     .enter-button {
-      display: block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       width: 100%;
-      padding: 16px;
+      padding: 17px;
       border: 1px solid #000;
-      border-radius: 4px;
-      background: #fff;
-      color: #000;
+      border-radius: 6px;
+      background: #000;
+      color: #fff;
       text-decoration: none;
       font-size: 17px;
-      transition: 0.2s;
+      font-weight: bold;
+      transition: .25s;
     }
 
     .enter-button:hover {
-      background: #000;
-      color: #fff;
+      background: #fff;
+      color: #000;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px #00000015;
+    }
+
+    .enter-button:active { transform: translateY(0); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 42px;
+    }
+
+    .stat {
+      padding: 16px 8px;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      transition: .2s;
+    }
+
+    .stat:hover {
+      border-color: #000;
+      transform: translateY(-2px);
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #777;
     }
 
     footer {
-      margin-top: 55px;
+      margin-top: 44px;
       font-size: 12px;
-      color: #555;
+      color: #888;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 420px) {
+      .logo { font-size: 32px; }
+      .english { letter-spacing: 4px; }
+      h2 { font-size: 20px; }
+      .description { font-size: 14px; }
     }
   </style>
 </head>
@@ -92,11 +170,10 @@
 
   <main class="welcome">
 
-    <div class="logo">نبض العراق</div>
+    <span class="badge">NEWS · IRAQ</span>
 
-    <div class="english">
-      IRAQ PULSE
-    </div>
+    <div class="logo">نبض العراق</div>
+    <div class="english">IRAQ PULSE</div>
 
     <div class="divider"></div>
 
@@ -109,8 +186,23 @@
     </p>
 
     <a href="login/index.html" class="enter-button">
-      الدخول إلى الموقع
+      الدخول إلى الموقع ←
     </a>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-number">24/7</span>
+        <span class="stat-label">تغطية مستمرة</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">6</span>
+        <span class="stat-label">أقسام الأخبار</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">100%</span>
+        <span class="stat-label">محتوى عراقي</span>
+      </div>
+    </div>
 
     <footer>
       جميع الحقوق محفوظة © 2026 نبض العراق
