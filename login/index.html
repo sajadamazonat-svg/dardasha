@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول | نبض العراق</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f7f7f7;
+      color: #111;
+      font-family: Tahoma, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      padding: 35px 28px;
+      border: 1px solid #ddd;
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .english {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 5px;
+      color: #666;
+      margin-top: 8px;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 23px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 9px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 15px;
+      margin-bottom: 20px;
+      background: white;
+    }
+
+    input:focus {
+      border-color: #111;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-left: 65px;
+    }
+
+    .show-password {
+      position: absolute;
+      left: 10px;
+      top: 12px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 12px;
+      color: #555;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .remember input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #111;
+      background: #111;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    button:hover {
+      background: #333;
+    }
+
+    .secondary {
+      background: white;
+      color: #111;
+    }
+
+    .secondary:hover {
+      background: #eee;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 13px;
+      line-height: 2.5;
+    }
+
+    .links a {
+      color: #111;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      line-height: 1.7;
+      background: #f1f1f1;
+      border: 1px solid #ccc;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      color: #555;
+      font-size: 13px;
+      margin-top: 22px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="login-box">
+
+    <div class="logo">نبض العراق</div>
+    <div class="english">IRAQ PULSE</div>
+
+    <h1>تسجيل الدخول</h1>
+    <p class="subtitle">سجل دخولك لمتابعة الأخبار العراقية</p>
+
+    <div class="message" id="message"></div>
+
+    <form id="loginForm">
+
+      <label for="email">البريد الإلكتروني</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="أدخل بريدك الإلكتروني"
+        autocomplete="email"
+        required
+      >
+
+      <label for="password">كلمة المرور</label>
+
+      <div class="password-wrap">
+        <input
+          type="password"
+          id="password"
+          placeholder="أدخل كلمة المرور"
+          autocomplete="current-password"
+          required
+        >
+        <button type="button" class="show-password" id="showPassword">
+          إظهار
+        </button>
+      </div>
+
+      <label class="remember">
+        <input type="checkbox" id="rememberMe" checked>
+        تذكرني
+      </label>
+
+      <button type="submit" id="loginBtn">تسجيل الدخول</button>
+
+    </form>
+
+    <button type="button" class="secondary" id="googleBtn">
+      تسجيل الدخول باستخدام Google
+    </button>
+
+    <button type="button" class="secondary" id="guestBtn">
+      الدخول كزائر
+    </button>
+
+    <div class="links">
+      <a href="forgot-password.html">نسيت كلمة المرور؟</a>
+      <br>
+      ليس لديك حساب؟
+      <a href="register.html">إنشاء حساب جديد</a>
+    </div>
+
+    <a href="../index.html" class="back">العودة إلى صفحة الترحيب</a>
+
+  </main>
+
+  <script type="module">
+
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signInAnonymously,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    import {
+      getAnalytics,
+      isSupported
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
+      authDomain: "iraq-pulse-news.firebaseapp.com",
+      projectId: "iraq-pulse-news",
+      storageBucket: "iraq-pulse-news.firebasestorage.app",
+      messagingSenderId: "335722168250",
+      appId: "1:335722168250:web:2e066c9a878b78d244e783",
+      measurementId: "G-61DV02PZWQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    isSupported().then(supported => {
+      if (supported) getAnalytics(app);
+    });
+
+    const message = document.getElementById("message");
+    const loginBtn = document.getElementById("loginBtn");
+
+    function showMessage(text) {
+      message.textContent = text;
+      message.style.display = "block";
+    }
+
+    function getArabicError(error) {
+      const errors = {
+        "auth/invalid-email": "البريد الإلكتروني غير صحيح.",
+        "auth/user-not-found": "لا يوجد حساب بهذا البريد.",
+        "auth/wrong-password": "كلمة المرور غير صحيحة.",
+        "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
+        "auth/too-many-requests": "محاولات كثيرة. حاول لاحقاً.",
+        "auth/popup-closed-by-user": "تم إغلاق نافذة Google.",
+        "auth/network-request-failed": "تحقق من اتصال الإنترنت.",
+        "auth/operation-not-allowed": "طريقة تسجيل الدخول غير مفعلة في Firebase."
+      };
+
+      return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
+    }
+
+    async function preparePersistence() {
+      const persistence = document.getElementById("rememberMe").checked
+        ? browserLocalPersistence
+        : browserSessionPersistence;
+
+      await setPersistence(auth, persistence);
+    }
+
+    function loginSuccess() {
+      window.location.replace("../news/index.html");
+    }
+
+    // إذا كان المستخدم مسجلاً مسبقاً
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginSuccess();
+      }
+    });
+
+    // تسجيل الدخول بالبريد
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "جارٍ تسجيل الدخول...";
+
+      try {
+        await preparePersistence();
+
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+
+        loginSuccess();
+
+      } catch (error) {
+        showMessage(getArabicError(error));
+        loginBtn.disabled = false;
+        loginBtn.textContent = "تسجيل الدخول";
+      }
+    });
+
+    // تسجيل الدخول باستخدام Google
+    document.getElementById("googleBtn").addEventListener("click", async () => {
+      try {
+        await preparePersistence();
+        await signInWithPopup(auth, provider);
+        loginSuccess();
+      } catch (error) {
+        showMessage(getArabicError(error));
+      }
+    });
+
+    // الدخول كزائر
+    document.getElementById("guestBtn").addEventListener("click", async () => {
+      try {
+        await preparePersistence();
+        await signInAnonymously(auth);
+        loginSuccess();
+      } catch (error) {
+        showMessage(getArabicError(error));
+      }
+    });
+
+    // إظهار وإخفاء كلمة المرور
+    document.getElementById("showPassword").addEventListener("click", () => {
+      const password = document.getElementById("password");
+      const button = document.getElementById("showPassword");
+
+      if (password.type === "password") {
+        password.type = "text";
+        button.textContent = "إخفاء";
+      } else {
+        password.type = "password";
+        button.textContent = "إظهار";
+      }
+    });
+
+  </script>
+
+</body>
+</html>
