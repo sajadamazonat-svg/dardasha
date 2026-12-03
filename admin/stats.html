@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإحصائيات | نبض العراق</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f4f4;--card:#fff;--text:#111;--muted:#777;--border:#e8e8e8;--accent:#111;--accent-fg:#fff}
+[data-theme="dark"]{--bg:#0f0f0f;--card:#1a1a1a;--text:#eee;--muted:#999;--border:#2a2a2a;--accent:#fff;--accent-fg:#111}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-weight:700}
+a{color:inherit;text-decoration:none}
+header{background:var(--accent);color:var(--accent-fg);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{font-size:18px}
+header a{padding:8px 14px;background:var(--accent-fg);color:var(--accent);border-radius:7px;font-weight:900;font-size:13px}
+main{max-width:1250px;margin:auto;padding:20px 14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center}
+.kpi-card h3{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:900}
+.kpi-card .num{font-size:32px;font-weight:900}
+.kpi-card.live .num{color:#e53935}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:18px}
+.panel h2{font-size:15px;margin-bottom:16px;font-weight:900}
+.chart-wrap{position:relative;height:280px}
+.top-list{display:grid;gap:10px}
+.top-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;gap:10px}
+.top-item .rank{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:900;font-size:12px;flex-shrink:0}
+.top-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-item .val{font-weight:900;color:var(--muted);font-size:12px}
+.live-list{display:grid;gap:8px;max-height:400px;overflow-y:auto}
+.live-row{padding:10px;border:1px solid var(--border);border-radius:8px;font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.live-row .pg{color:var(--muted)}
+@media(max-width:600px){header h1{font-size:14px}.kpi-card .num{font-size:24px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 إحصائيات نبض العراق</h1>
+  <a href="index.html">← لوحة التحكم</a>
+</header>
+
+<main>
+
+<div class="kpi">
+  <div class="kpi-card live"><h3>🔴 الزوار الآن</h3><div class="num" id="kLive">0</div></div>
+  <div class="kpi-card"><h3>زيارات اليوم</h3><div class="num" id="kToday">0</div></div>
+  <div class="kpi-card"><h3>هذا الأسبوع</h3><div class="num" id="kWeek">0</div></div>
+  <div class="kpi-card"><h3>إجمالي الأخبار</h3><div class="num" id="kNews">0</div></div>
+</div>
+
+<div class="panel">
+  <h2>الزيارات آخر 7 أيام</h2>
+  <div class="chart-wrap"><canvas id="chartWeek"></canvas></div>
+</div>
+
+<div class="panel">
+  <h2>توزيع الأجهزة</h2>
+  <div class="chart-wrap" style="height:240px"><canvas id="chartDevices"></canvas></div>
+</div>
+
+<div class="panel">
+  <h2>مصادر الزيارات</h2>
+  <div class="chart-wrap" style="height:240px"><canvas id="chartReferrers"></canvas></div>
+</div>
+
+<div class="panel">
+  <h2>🔥 أكثر 10 أخبار قراءة</h2>
+  <div class="top-list" id="topNews"><div style="text-align:center;color:var(--muted);padding:20px">جارٍ التحميل...</div></div>
+</div>
+
+<div class="panel">
+  <h2>👥 الزوار النشطون الآن</h2>
+  <div class="live-list" id="liveList"><div style="text-align:center;color:var(--muted);padding:20px">جارٍ التحميل...</div></div>
+</div>
+
+</main>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
+  authDomain: "iraq-pulse-news.firebaseapp.com",
+  databaseURL: "https://iraq-pulse-news-default-rtdb.firebaseio.com",
+  projectId: "iraq-pulse-news",
+  storageBucket: "iraq-pulse-news.firebasestorage.app",
+  messagingSenderId: "335722168250",
+  appId: "1:335722168250:web:2e066c9a878b78d244e783"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const ADMIN_EMAIL = "ashlhl.iq@gmail.com";
+
+document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || "light");
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { location.replace("../login/index.html"); return; }
+  if (user.email?.toLowerCase() !== ADMIN_EMAIL || !user.emailVerified) {
+    location.replace("../home/index.html"); return;
+  }
+  initCharts();
+  loadWeekChart();
+  loadDevicesChart();
+  loadReferrersChart();
+  loadTopNews();
+  listenLive();
+  listenToday();
+});
+
+let chartWeek, chartDevices, chartReferrers;
+
+function initCharts(){
+  const txt = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#111";
+  const grid = "rgba(128,128,128,.2)";
+
+  chartWeek = new Chart(document.getElementById("chartWeek"), {
+    type: "line",
+    data: { labels: [], datasets: [{ label: "الزيارات", data: [], borderColor: "#111", backgroundColor: "rgba(0,0,0,.08)", tension: .35, fill: true, pointRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: grid }, ticks: { color: txt } }, x: { grid: { display: false }, ticks: { color: txt } } } }
+  });
+
+  chartDevices = new Chart(document.getElementById("chartDevices"), {
+    type: "doughnut",
+    data: { labels: [], datasets: [{ data: [], backgroundColor: ["#111","#666","#ccc","#f59e0b"] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: txt } } } }
+  });
+
+  chartReferrers = new Chart(document.getElementById("chartReferrers"), {
+    type: "bar",
+    data: { labels: [], datasets: [{ label: "الزيارات", data: [], backgroundColor: "#111" }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: grid }, ticks: { color: txt } }, x: { grid: { display: false }, ticks: { color: txt } } } }
+  });
+}
+
+function loadWeekChart(){
+  const days = [], labels = [];
+  for (let i=6; i>=0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const iso = d.toISOString().slice(0,10);
+    days.push(iso);
+    labels.push(d.toLocaleDateString("ar-IQ", { weekday: "short" }));
+  }
+  onValue(ref(db, "analytics/visits"), snap => {
+    const val = snap.val() || {};
+    const data = days.map(d => val[d]?.views || 0);
+    chartWeek.data.labels = labels;
+    chartWeek.data.datasets[0].data = data;
+    chartWeek.update();
+    const total = data.reduce((a,b)=>a+b, 0);
+    document.getElementById("kWeek").textContent = total.toLocaleString("ar-IQ");
+    document.getElementById("kToday").textContent = (val[days[6]]?.views || 0).toLocaleString("ar-IQ");
+  });
+}
+
+function loadDevicesChart(){
+  onValue(ref(db, "analytics/devices"), snap => {
+    const val = snap.val() || {};
+    const labels = Object.keys(val).map(k => ({ mobile:"جوال", desktop:"كمبيوتر", tablet:"تابلت" }[k] || k));
+    const data = Object.values(val);
+    chartDevices.data.labels = labels;
+    chartDevices.data.datasets[0].data = data;
+    chartDevices.update();
+  });
+}
+
+function loadReferrersChart(){
+  onValue(ref(db, "analytics/referrers"), snap => {
+    const val = snap.val() || {};
+    const map = { direct:"مباشر", google:"Google", facebook:"Facebook", twitter:"Twitter", instagram:"Instagram", telegram:"Telegram", other:"أخرى" };
+    const sorted = Object.entries(val).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    chartReferrers.data.labels = sorted.map(([k]) => map[k] || k);
+    chartReferrers.data.datasets[0].data = sorted.map(([,v]) => v);
+    chartReferrers.update();
+  });
+}
+
+function loadTopNews(){
+  onValue(ref(db, "news"), snap => {
+    const val = snap.val() || {};
+    const entries = Object.entries(val).map(([id,n]) => ({ id, title: n.title||"بدون عنوان", views: n.views||0 }))
+      .sort((a,b) => b.views - a.views).slice(0,10);
+    document.getElementById("kNews").textContent = Object.keys(val).length;
+    const box = document.getElementById("topNews");
+    box.innerHTML = "";
+    if (!entries.length) { box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">لا توجد أخبار</div>'; return; }
+    entries.forEach((e,i) => {
+      const row = document.createElement("div");
+      row.className = "top-item";
+      row.innerHTML = `<span class="rank">${i+1}</span><span class="name">${e.title}</span><span class="val">👁 ${e.views.toLocaleString("ar-IQ")}</span>`;
+      box.appendChild(row);
+    });
+  });
+}
+
+function listenLive(){
+  onValue(ref(db, "presence"), snap => {
+    const val = snap.val() || {}, now = Date.now();
+    const active = Object.entries(val).filter(([_,v]) => now - (v.ts||0) < 60000);
+    document.getElementById("kLive").textContent = active.length;
+    const box = document.getElementById("liveList");
+    box.innerHTML = "";
+    if (!active.length) { box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">لا يوجد زوار حالياً</div>'; return; }
+    active.forEach(([id, v]) => {
+      const row = document.createElement("div");
+      row.className = "live-row";
+      const dev = { mobile:"📱", desktop:"💻", tablet:"📲" }[v.device] || "❓";
+      row.innerHTML = `<span>${dev} ${v.page || "/"}</span><span class="pg">${new Date(v.ts).toLocaleTimeString("ar-IQ")}</span>`;
+      box.appendChild(row);
+    });
+  });
+}
+
+function listenToday(){
+  const today = new Date().toISOString().slice(0,10);
+  onValue(ref(db, `analytics/visits/${today}/views`), snap => {
+    document.getElementById("kToday").textContent = (snap.val() || 0).toLocaleString("ar-IQ");
+  });
+}
+
+</script>
+</body>
+</html>
