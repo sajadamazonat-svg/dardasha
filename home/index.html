@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرئيسية | نبض العراق</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f7f7f7;
+      color: #111;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      background: #111;
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .logo span {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-top: 5px;
+    }
+
+    .logout {
+      background: white;
+      color: black;
+      border: none;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    nav {
+      background: white;
+      border-bottom: 1px solid #ddd;
+      padding: 15px 5%;
+      display: flex;
+      gap: 25px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    nav a {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1150px;
+      margin: 30px auto;
+    }
+
+    .welcome {
+      background: #111;
+      color: white;
+      padding: 35px 25px;
+      margin-bottom: 30px;
+    }
+
+    .welcome h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .welcome p {
+      color: #ddd;
+      line-height: 1.8;
+    }
+
+    .section-title {
+      font-size: 21px;
+      border-right: 4px solid #111;
+      padding-right: 12px;
+      margin-bottom: 20px;
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .news-card {
+      background: white;
+      border: 1px solid #ddd;
+      overflow: hidden;
+    }
+
+    .news-card img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      background: #eee;
+    }
+
+    .news-content {
+      padding: 17px;
+    }
+
+    .category {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .news-card h3 {
+      font-size: 17px;
+      margin-bottom: 10px;
+      line-height: 1.7;
+    }
+
+    .news-card p {
+      color: #555;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .empty {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 30px;
+      text-align: center;
+      grid-column: 1 / -1;
+      color: #555;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 30px;
+      grid-column: 1 / -1;
+    }
+
+    footer {
+      background: #111;
+      color: white;
+      text-align: center;
+      padding: 25px;
+      margin-top: 50px;
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 15px 4%;
+      }
+
+      .container {
+        width: 92%;
+      }
+
+      .welcome h1 {
+        font-size: 23px;
+      }
+
+      nav {
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">
+      نبض العراق
+      <span>IRAQ PULSE</span>
+    </div>
+
+    <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+  </header>
+
+  <nav>
+    <a href="../home/index.html">الرئيسية</a>
+    <a href="../news/index.html">الأخبار</a>
+    <a href="../iraq/index.html">العراق</a>
+    <a href="../politics/index.html">السياسة</a>
+    <a href="../economy/index.html">الاقتصاد</a>
+    <a href="../sports/index.html">الرياضة</a>
+    <a href="../governorates/index.html">المحافظات</a>
+  </nav>
+
+  <main class="container">
+
+    <section class="welcome">
+      <h1>مرحباً بك في نبض العراق</h1>
+      <p>
+        منصتك لمتابعة آخر الأخبار والتطورات في العراق.
+        تابع الأخبار السياسية والاقتصادية والرياضية وأخبار المحافظات.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="section-title">أحدث الأخبار</h2>
+      <div class="news-grid" id="newsContainer">
+        <div class="loading">جارٍ تحميل الأخبار...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div>نبض العراق | IRAQ PULSE</div>
+    <div>منصة إخبارية عراقية</div>
+    <div>جميع الحقوق محفوظة © 2026</div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      query,
+      orderBy,
+      limit
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    import {
+      getAnalytics,
+      isSupported
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSt9ej5XKpWWTTiN6pVLP1Onn5Huxb2jU",
+      authDomain: "iraq-pulse-news.firebaseapp.com",
+      projectId: "iraq-pulse-news",
+      storageBucket: "iraq-pulse-news.firebasestorage.app",
+      messagingSenderId: "335722168250",
+      appId: "1:335722168250:web:2e066c9a878b78d244e783",
+      measurementId: "G-61DV02PZWQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    isSupported().then(supported => {
+      if (supported) getAnalytics(app);
+    });
+
+    const newsContainer = document.getElementById("newsContainer");
+
+    // حماية الصفحة
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("../login/index.html");
+        return;
+      }
+
+      await loadNews();
+    });
+
+    // تحميل الأخبار
+    async function loadNews() {
+      try {
+        const newsQuery = query(
+          collection(db, "news"),
+          orderBy("createdAt", "desc"),
+          limit(12)
+        );
+
+        const snapshot = await getDocs(newsQuery);
+
+        newsContainer.innerHTML = "";
+
+        if (snapshot.empty) {
+          newsContainer.innerHTML =
+            '<div class="empty">لا توجد أخبار منشورة حالياً.</div>';
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          const news = doc.data();
+
+          const card = document.createElement("article");
+          card.className = "news-card";
+
+          if (news.imageUrl) {
+            const img = document.createElement("img");
+            img.src = news.imageUrl;
+            img.alt = news.title || "صورة الخبر";
+            img.loading = "lazy";
+            img.onerror = () => img.remove();
+            card.appendChild(img);
+          }
+
+          const content = document.createElement("div");
+          content.className = "news-content";
+
+          const category = document.createElement("div");
+          category.className = "category";
+          category.textContent = news.category || "أخبار";
+
+          const title = document.createElement("h3");
+          title.textContent = news.title || "خبر بدون عنوان";
+
+          const summary = document.createElement("p");
+          summary.textContent = news.summary || "";
+
+          content.append(category, title, summary);
+          card.appendChild(content);
+
+          newsContainer.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error("News loading error:", error);
+
+        newsContainer.innerHTML =
+          '<div class="empty">تعذر تحميل الأخبار. تحقق من اتصال قاعدة البيانات.</div>';
+      }
+    }
+
+    // تسجيل الخروج
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("../login/index.html");
+      } catch (error) {
+        alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+        console.error(error);
+      }
+    });
+  </script>
+
+</body>
+</html>
